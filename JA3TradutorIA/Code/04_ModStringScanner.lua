@@ -370,22 +370,46 @@ end
 -- ============================================================================
 
 local lang_stopwords = {
-	["en"]    = { "the", "and", "with", "from", "your", "this", "that", "for", "when", "have", "damage", "attack", "weapon", "merc" },
-	["pt-BR"] = { "para", "com", "uma", "não", "mais", "como", "dos", "das", "pelo", "esta", "seu", "sua", "dano", "ataque" },
-	["es"]    = { "para", "con", "una", "por", "más", "como", "los", "las", "del", "pero", "este", "esta", "daño" },
-	["fr"]    = { "pour", "avec", "dans", "les", "des", "une", "pas", "plus", "sur", "est", "sont", "cette", "arme" },
-	["de"]    = { "der", "die", "das", "und", "mit", "für", "nicht", "eine", "einem", "auf", "ist", "wird", "schaden" },
-	["it"]    = { "per", "con", "una", "che", "non", "più", "della", "delle", "degli", "sono", "questo", "danno" },
-	["pl"]    = { "nie", "dla", "oraz", "jest", "czy", "jak", "przy", "tylko", "przez", "jego", "obrażenia" },
-	["tr"]    = { "için", "bir", "ile", "olan", "daha", "veya", "gibi", "kadar", "olarak", "hasar" },
+	["en"]    = { "the", "and", "with", "from", "your", "this", "that", "for", "when", "have", "you", "are", "all", "can", "will", "only", "damage", "attack", "weapon", "merc", "enemy", "enemies", "chance" },
+	["pt-BR"] = { "para", "com", "uma", "não", "mais", "como", "dos", "das", "pelo", "pela", "pelos", "pelas", "esta", "este", "seu", "sua", "você", "são", "também", "quando", "sem", "dano", "ataque", "inimigos", "munição", "mercenário" },
+	["es"]    = { "para", "con", "una", "por", "más", "como", "los", "las", "del", "pero", "este", "esta", "sus", "cuando", "también", "sin", "sobre", "desde", "hasta", "daño", "enemigos", "ataque", "munición" },
+	["fr"]    = { "pour", "avec", "dans", "les", "des", "une", "pas", "plus", "sur", "est", "sont", "cette", "vous", "tous", "mais", "tout", "sans", "arme", "ennemi", "dégâts" },
+	["de"]    = { "der", "die", "das", "und", "mit", "für", "nicht", "eine", "einem", "einer", "auf", "ist", "wird", "von", "den", "dem", "oder", "wenn", "schaden", "waffe", "gegner" },
+	["it"]    = { "per", "con", "una", "che", "non", "più", "della", "delle", "degli", "sono", "questo", "questa", "tutti", "anche", "quando", "danno", "nemico", "arma" },
+	["pl"]    = { "nie", "dla", "oraz", "jest", "czy", "jak", "przy", "tylko", "przez", "jego", "się", "lub", "może", "wszystkie", "obrażenia", "broń", "wróg" },
+	["tr"]    = { "için", "bir", "ile", "olan", "daha", "veya", "gibi", "kadar", "olarak", "ancak", "ve", "bu", "her", "hasar", "silah", "düşman" },
 }
 
 function M.DetectLanguageFromEntries(entriesMap)
-	local samples = {}
-	for _, entry in pairs(entriesMap) do
-		if type(entry.sourceText) == "string" then
-			samples[#samples + 1] = entry.sourceText
-			if #samples >= 80 then break end
+	local longSamples = {}
+	local shortSamples = {}
+
+	if type(entriesMap) == "table" then
+		local keys = {}
+		for k in pairs(entriesMap) do
+			keys[#keys + 1] = k
+		end
+		table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+
+		for _, k in ipairs(keys) do
+			local entry = entriesMap[k]
+			local txt = type(entry) == "table" and entry.sourceText or (type(entry) == "string" and entry or nil)
+			if type(txt) == "string" and txt ~= "" then
+				if #txt >= 16 then
+					longSamples[#longSamples + 1] = txt
+					if #longSamples >= 100 then break end
+				elseif #shortSamples < 40 then
+					shortSamples[#shortSamples + 1] = txt
+				end
+			end
+		end
+	end
+
+	local samples = longSamples
+	if #samples < 25 then
+		for i = 1, #shortSamples do
+			samples[#samples + 1] = shortSamples[i]
+			if #samples >= 60 then break end
 		end
 	end
 
@@ -443,12 +467,14 @@ function M.DetectLanguageFromEntries(entriesMap)
 		return M.LangByCode["ru"]
 	end
 
-	-- 2. Detecção de idiomas latinos por stopwords
+	-- 2. Detecção de idiomas latinos por stopwords (ordem determinística)
 	local lower = " " .. string.lower(blob):gsub("[%p%d]+", " ") .. " "
 	local bestCode = "en"
 	local bestScore = 0
+	local latinOrder = { "en", "pt-BR", "es", "fr", "de", "it", "pl", "tr" }
 
-	for code, words in pairs(lang_stopwords) do
+	for _, code in ipairs(latinOrder) do
+		local words = lang_stopwords[code]
 		local score = 0
 		for _, w in ipairs(words) do
 			local _, cnt = lower:gsub("%s" .. w .. "%s", " ")
@@ -462,12 +488,18 @@ function M.DetectLanguageFromEntries(entriesMap)
 
 	-- Desempate por diacríticos específicos caso score seja baixo
 	if bestScore <= 2 then
-		if lower:find("ção", 1, true) or lower:find("ões", 1, true) or lower:find("não", 1, true) then
+		if lower:find("ção", 1, true) or lower:find("ões", 1, true) or lower:find("não", 1, true) or lower:find("ã", 1, true) or lower:find("õ", 1, true) then
 			bestCode = "pt-BR"
-		elseif lower:find("ción", 1, true) or lower:find("ñ", 1, true) then
+		elseif lower:find("ción", 1, true) or lower:find("ñ", 1, true) or lower:find("¿", 1, true) or lower:find("¡", 1, true) then
 			bestCode = "es"
-		elseif lower:find("ß", 1, true) or lower:find("ä", 1, true) or lower:find("ü", 1, true) then
+		elseif lower:find("ß", 1, true) or lower:find("ä", 1, true) or lower:find("ü", 1, true) or lower:find("ö", 1, true) then
 			bestCode = "de"
+		elseif lower:find("ł", 1, true) or lower:find("ż", 1, true) or lower:find("ź", 1, true) or lower:find("ą", 1, true) or lower:find("ę", 1, true) then
+			bestCode = "pl"
+		elseif lower:find("ğ", 1, true) or lower:find("ş", 1, true) or lower:find("ı", 1, true) then
+			bestCode = "tr"
+		elseif lower:find("œ", 1, true) or lower:find("ê", 1, true) or lower:find("è", 1, true) or lower:find("ç", 1, true) then
+			bestCode = "fr"
 		end
 	end
 
@@ -495,7 +527,15 @@ function M.IsCompanionOrSelfMod(modDef)
 	return false
 end
 
--- Escaneia um único ModDef e retorna { id, title, sourceLang, entries, totalCount, nativeTargetIds }
+local function count_table_keys(t)
+	local n = 0
+	for _ in pairs(t) do
+		n = n + 1
+	end
+	return n
+end
+
+-- Escaneia um único ModDef e retorna relatório completo com idioma detectado, loctables oficiais e status do filtro
 function M.ScanSingleMod(modDef, targetLangMeta, settings)
 	if M.IsCompanionOrSelfMod(modDef) then
 		return nil
@@ -506,46 +546,15 @@ function M.ScanSingleMod(modDef, targetLangMeta, settings)
 
 	local entries = {}
 	local nativeTargetIds = {}
+	local nativeTargetSamples = {}
+	local allGameplayIds = {}
+	local officialLangIdSets = {}
 	local sleepFn = rawget(_ENV, "Sleep")
 
-	-- 1. Lê tabelas de localização (.csv) caso o mod possua
-	local loadCsv = rawget(_ENV, "LoadCSV")
-	if type(loadCsv) == "function" and type(modDef.content_path) == "string" and M.AsyncListFiles then
-		-- Verifica primeiro mod.loctables para identificar traduções oficiais do próprio autor do mod
-		if type(modDef.loctables) == "table" then
-			for _, lt in ipairs(modDef.loctables) do
-				if type(lt) == "table" and type(lt.filename) == "string" and lt.filename ~= "" then
-					local csvPath = lt.filename
-					if not csvPath:find("^Mod/") and not csvPath:find(":") then
-						csvPath = modDef.content_path .. csvPath
-					end
-					local rows = {}
-					loadCsv(csvPath, rows, nil, true)
-					-- Ignora dumps acidentais da Game.csv inteira do jogo base (>15.000 linhas)
-					if #rows > 0 and #rows < 15000 and tostring(rows[1][1] or "") ~= "887406599613" then
-						local isTargetLoc = (lt.language == targetLangMeta.ja3Value) or (lt.language == "Any" and #modDef.loctables > 1)
-						for _, r in ipairs(rows) do
-							local idStr = M.Trim(tostring(r[1] or ""))
-							local numId = tonumber(idStr)
-							local txt = tostring((r[3] and r[3] ~= "" and r[3]) or (r[2] and r[2] ~= "" and r[2]) or (r[5] or ""))
-							if numId and txt ~= "" then
-								if isTargetLoc then
-									nativeTargetIds[idStr] = true
-								elseif M.IsTranslatableText(txt) and not entries[idStr] then
-									entries[idStr] = { key = idStr, numId = numId, sourceText = txt }
-								end
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-
-	-- 2. Inspeciona objetos carregados em modDef.items (mods ativos)
+	-- 1. Inspeciona objetos carregados em modDef.items (mods ativos)
 	walk_loaded_mod_items(modDef, entries)
 
-	-- 3. Escaneia todos os arquivos .lua montados em modDef.content_path (funciona para .hpk e pastas!)
+	-- 2. Escaneia todos os arquivos .lua montados em modDef.content_path (funciona para .hpk e pastas!)
 	if type(modDef.content_path) == "string" and modDef.content_path ~= "" and M.AsyncListFiles and M.AsyncFileToString then
 		local err, luaFiles = M.AsyncListFiles(modDef.content_path, "*.lua", "recursive")
 		if not err and type(luaFiles) == "table" then
@@ -568,17 +577,112 @@ function M.ScanSingleMod(modDef, targetLangMeta, settings)
 		end
 	end
 
+	-- Registra todos os IDs numéricos de gameplay encontrados no código-fonte/items
+	for idStr, item in pairs(entries) do
+		if item.numId then
+			allGameplayIds[idStr] = true
+		end
+	end
+
+	-- 3. Lê tabelas de localização (.csv) para identificar traduções oficiais do autor e preencher IDs ausentes no Lua
+	local loadCsv = rawget(_ENV, "LoadCSV")
+	if type(loadCsv) == "function" and type(modDef.content_path) == "string" and M.AsyncListFiles then
+		if type(modDef.loctables) == "table" then
+			for _, lt in ipairs(modDef.loctables) do
+				if type(lt) == "table" and type(lt.filename) == "string" and lt.filename ~= "" then
+					local csvPath = lt.filename
+					if not csvPath:find("^Mod/") and not csvPath:find(":") then
+						csvPath = modDef.content_path .. csvPath
+					end
+					local rows = {}
+					loadCsv(csvPath, rows, nil, true)
+					-- Ignora dumps acidentais da Game.csv inteira do jogo base (>15.000 linhas)
+					if #rows > 0 and #rows < 15000 and tostring(rows[1][1] or "") ~= "887406599613" then
+						local locLangMeta = M.ResolveJa3Language(lt.language)
+						local isTargetLoc = (locLangMeta ~= nil and M.LanguagesMatch(locLangMeta.code, targetLangMeta.code, true))
+							or (lt.language == targetLangMeta.ja3Value)
+							or (lt.language == "Any" and #modDef.loctables > 1)
+
+						local langIdSet = nil
+						if locLangMeta and locLangMeta.code then
+							langIdSet = officialLangIdSets[locLangMeta.code]
+							if not langIdSet then
+								langIdSet = {}
+								officialLangIdSets[locLangMeta.code] = langIdSet
+							end
+						end
+
+						for _, r in ipairs(rows) do
+							local idStr = M.Trim(tostring(r[1] or ""))
+							local numId = tonumber(idStr)
+							local txt = tostring((r[3] and r[3] ~= "" and r[3]) or (r[2] and r[2] ~= "" and r[2]) or (r[5] or ""))
+							if numId and txt ~= "" then
+								allGameplayIds[idStr] = true
+								if langIdSet then
+									langIdSet[idStr] = true
+								end
+								if isTargetLoc then
+									nativeTargetIds[idStr] = true
+									if not nativeTargetSamples[idStr] and M.IsTranslatableText(txt) then
+										nativeTargetSamples[idStr] = { key = idStr, numId = numId, sourceText = txt }
+									end
+								elseif M.IsTranslatableText(txt) and not entries[idStr] then
+									entries[idStr] = { key = idStr, numId = numId, sourceText = txt }
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- Detecta idioma original do mod a partir das strings de conteúdo (antes da descrição e antes de remover nativeTargetIds)
+	local detectedLang
+	if next(entries) ~= nil then
+		detectedLang = M.DetectLanguageFromEntries(entries)
+	elseif next(nativeTargetSamples) ~= nil then
+		detectedLang = M.DetectLanguageFromEntries(nativeTargetSamples)
+	end
+
+	local rawGameplayCount = count_table_keys(entries)
+	local nativeCount = count_table_keys(nativeTargetIds)
+
 	-- Remove IDs que o próprio autor do mod já traduziu oficialmente para o idioma destino
 	for idStr in pairs(nativeTargetIds) do
 		entries[idStr] = nil
 	end
 
+	local remainingGameplayCount = count_table_keys(entries)
+	local totalUniqueGameplayIds = count_table_keys(allGameplayIds)
+
+	-- Identifica quais idiomas possuem tradução oficial relevante via modDef.loctables (>= 70% de cobertura)
+	local officialLangs = {}
+	for langCode, idSet in pairs(officialLangIdSets) do
+		local cnt = count_table_keys(idSet)
+		if cnt > 0 then
+			if totalUniqueGameplayIds == 0 or (cnt / totalUniqueGameplayIds) >= 0.70 then
+				officialLangs[langCode] = true
+			end
+		end
+	end
+	if nativeCount > 0 and remainingGameplayCount == 0 then
+		officialLangs[targetLangMeta.code] = true
+	end
+
 	-- 4. Opcionalmente inclui a descrição do mod no menu MODS se ativado nas configurações
+	local hasDescriptionEntry = false
 	if s.translateModDescriptions ~= false and type(modDef.description) == "string" and modDef.description ~= "" then
 		if M.IsTranslatableText(modDef.description) then
 			local descKey = "desc|" .. modDef.id
 			entries[descKey] = { key = descKey, numId = nil, sourceText = modDef.description, isDescription = true }
+			hasDescriptionEntry = true
 		end
+	end
+
+	-- Fallback de detecção de idioma caso o mod só possua descrição
+	if not detectedLang then
+		detectedLang = M.DetectLanguageFromEntries(entries)
 	end
 
 	local orderedList = {}
@@ -587,7 +691,7 @@ function M.ScanSingleMod(modDef, targetLangMeta, settings)
 	end
 	table.sort(orderedList, function(a, b) return a.key < b.key end)
 
-	local detectedLang = M.DetectLanguageFromEntries(entries)
+	local rawTotalCount = math.max(#orderedList, rawGameplayCount + (hasDescriptionEntry and 1 or 0), nativeCount)
 
 	local loadedList = rawget(_ENV, "ModsLoaded")
 	local isActiveMod = false
@@ -600,6 +704,8 @@ function M.ScanSingleMod(modDef, targetLangMeta, settings)
 		end
 	end
 
+	local filter = M.EvaluateModFilter(modDef.id, detectedLang, officialLangs, targetLangMeta, s)
+
 	return {
 		id = modDef.id,
 		title = tostring(modDef.title or modDef.id),
@@ -607,22 +713,71 @@ function M.ScanSingleMod(modDef, targetLangMeta, settings)
 		packed = not not modDef.packed,
 		isActive = isActiveMod,
 		sourceLang = detectedLang,
+		officialLangs = officialLangs,
 		entries = orderedList,
 		totalCount = #orderedList,
+		rawTotalCount = rawTotalCount,
+		shouldTranslate = filter.shouldTranslate,
+		skipReason = filter.skipReason,
+		skipLangMeta = filter.skipLangMeta,
+		skipByOfficialLoc = filter.skipByOfficialLoc,
+		isForced = filter.isForced,
 	}
 end
 
--- Escaneia todos os mods conforme o escopo configurado ("active" vs "all")
-function M.ScanAllTargetMods(settings)
+-- Escaneia mods conforme escopo configurado ("active", "all", "selected") ou para o seletor interativo
+function M.ScanAllTargetMods(settings, opts)
+	opts = type(opts) == "table" and opts or {}
 	local s = settings or M.LoadSettings()
 	local targetLangMeta = M.ResolveLanguage(s.targetLanguage)
-	local scanAll = M.IsAllModsScope(s.scanScope)
+	local scope = M.NormalizeScanScope and M.NormalizeScanScope(s.scanScope) or tostring(s.scanScope or "active")
 
-	local sourceList
-	if scanAll then
-		sourceList = rawget(_ENV, "ModsList") or rawget(_ENV, "ModsLoaded") or {}
+	local modsLoaded = rawget(_ENV, "ModsLoaded") or {}
+	local modsList = rawget(_ENV, "ModsList") or modsLoaded
+	local sourceList = {}
+	local addedToSource = {}
+
+	local function add_mod_def(m)
+		if type(m) == "table" and m.id and not addedToSource[m.id] then
+			addedToSource[m.id] = true
+			sourceList[#sourceList + 1] = m
+		end
+	end
+
+	if opts.forPicker then
+		if opts.includeInactive or scope == "all" then
+			for _, m in ipairs(modsLoaded) do add_mod_def(m) end
+			for _, m in ipairs(modsList) do add_mod_def(m) end
+		else
+			for _, m in ipairs(modsLoaded) do add_mod_def(m) end
+			-- Também exibe mods inativos já selecionados manualmente para que possam ser desmarcados
+			if type(s.selectedMods) == "table" then
+				for _, m in ipairs(modsList) do
+					if type(m) == "table" and m.id and s.selectedMods[m.id] == true then
+						add_mod_def(m)
+					end
+				end
+			end
+		end
 	else
-		sourceList = rawget(_ENV, "ModsLoaded") or {}
+		if scope == "all" then
+			for _, m in ipairs(modsLoaded) do add_mod_def(m) end
+			for _, m in ipairs(modsList) do add_mod_def(m) end
+		elseif scope == "selected" then
+			local selectedMap = type(s.selectedMods) == "table" and s.selectedMods or {}
+			for _, m in ipairs(modsLoaded) do
+				if type(m) == "table" and m.id and selectedMap[m.id] == true then
+					add_mod_def(m)
+				end
+			end
+			for _, m in ipairs(modsList) do
+				if type(m) == "table" and m.id and selectedMap[m.id] == true then
+					add_mod_def(m)
+				end
+			end
+		else
+			for _, m in ipairs(modsLoaded) do add_mod_def(m) end
+		end
 	end
 
 	local results = {}
@@ -633,12 +788,12 @@ function M.ScanAllTargetMods(settings)
 		if type(modDef) == "table" and modDef.id and not seenIds[modDef.id] then
 			seenIds[modDef.id] = true
 			if not M.IsCompanionOrSelfMod(modDef) then
-				-- Caso seja um mod inativo mas o escopo seja "Todos os Mods Instalados", garante que esteja montado
+				-- Garante que mods inativos estejam montados antes de escanear seus arquivos
 				if not modDef.mounted and type(modDef.MountContent) == "function" then
 					pcall(modDef.MountContent, modDef)
 				end
 				local report = M.ScanSingleMod(modDef, targetLangMeta, s)
-				if report and report.totalCount > 0 then
+				if report and (report.totalCount > 0 or (report.rawTotalCount or 0) > 0) then
 					results[#results + 1] = report
 				end
 				if sleepFn then
@@ -646,6 +801,23 @@ function M.ScanAllTargetMods(settings)
 				end
 			end
 		end
+	end
+
+	-- Ordena: mods ativos primeiro, depois ordem alfabética por título
+	table.sort(results, function(a, b)
+		if a.isActive ~= b.isActive then
+			return a.isActive
+		end
+		local ta = string.lower(tostring(a.title or a.id))
+		local tb = string.lower(tostring(b.title or b.id))
+		if ta ~= tb then
+			return ta < tb
+		end
+		return tostring(a.id) < tostring(b.id)
+	end)
+
+	if M.RegisterModScanMeta then
+		M.RegisterModScanMeta(results)
 	end
 
 	return results, targetLangMeta

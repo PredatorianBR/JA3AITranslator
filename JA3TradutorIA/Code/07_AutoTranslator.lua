@@ -87,6 +87,37 @@ local function build_chunks(uniqueSources, maxItems, maxChars)
 	return chunks
 end
 
+function M.OnFiltersChanged()
+	if M.IsWorkerRunning() then
+		M.StopBackgroundTranslation("status_restarting")
+	end
+	M.LastScanReports = {}
+	M.ReapplyTranslationsWithCurrentFilters(true)
+	if M.ApplyModUiLocalization then
+		pcall(M.ApplyModUiLocalization)
+	end
+	local s = M.LoadSettings()
+	if s.autoTranslate ~= false then
+		M.StartBackgroundTranslation(true)
+	end
+end
+
+local function count_other_installed_mods(s)
+	local scope = M.NormalizeScanScope and M.NormalizeScanScope(s.scanScope) or tostring(s.scanScope or "active")
+	local list = (scope == "active") and (rawget(_ENV, "ModsLoaded") or {}) or (rawget(_ENV, "ModsList") or rawget(_ENV, "ModsLoaded") or {})
+	local seen = {}
+	local n = 0
+	for _, m in ipairs(list) do
+		if type(m) == "table" and m.id and not seen[m.id] then
+			seen[m.id] = true
+			if not M.IsCompanionOrSelfMod(m) then
+				n = n + 1
+			end
+		end
+	end
+	return n
+end
+
 function M.StartBackgroundTranslation(manualTrigger)
 	if M.IsWorkerRunning() then
 		if not manualTrigger then
@@ -144,10 +175,26 @@ function M.StartBackgroundTranslation(manualTrigger)
 			local reports = M.ScanAllTargetMods(s)
 			M.LastScanReports = reports
 
+			-- Reconcilia memória com os metadados recém-escaneados (reverte traduções de mods ignorados)
+			M.ReapplyTranslationsWithCurrentFilters(true)
+
 			if #reports == 0 then
-				M.SetLiveState("status_no_mods")
-				if manualTrigger then
-					M.UpdateHudBanner(M.Tr("hud_no_mods_title"), M.Tr("hud_no_mods_detail"), 100, 4500)
+				local otherCount = count_other_installed_mods(s)
+				if s.scanScope == "selected" and otherCount > 0 then
+					M.SetLiveState("status_all_skipped_fmt", otherCount)
+					if manualTrigger then
+						M.UpdateHudBanner(
+							M.Tr("hud_all_skipped_title"),
+							M.Tr("hud_all_skipped_detail_fmt", otherCount),
+							100,
+							5500
+						)
+					end
+				else
+					M.SetLiveState("status_no_mods")
+					if manualTrigger then
+						M.UpdateHudBanner(M.Tr("hud_no_mods_title"), M.Tr("hud_no_mods_detail"), 100, 4500)
+					end
 				end
 				M.IsTranslating = false
 				return
@@ -155,18 +202,27 @@ function M.StartBackgroundTranslation(manualTrigger)
 
 			-- 2. Passo Zero-API: resolve instantaneamente tudo que já está no cache_<lang>.json
 			local cacheHitIdPairs = {}
+			local cacheHitKeyOwners = {}
 			local backfilledTextPairs = {}
 			local cacheHitsCount = 0
 			local totalModEntries = 0
 			local totalAlreadyTranslated = 0
+			local eligibleModsCount = 0
+			local skippedModsCount = 0
 			local pendingModTasks = {}
 
 			for _, rep in ipairs(reports) do
-				local sameLang = (M.NormalizeLangGroup(rep.sourceLang.code) == M.NormalizeLangGroup(targetMeta.code))
-				if sameLang then
-					totalModEntries = totalModEntries + rep.totalCount
-					totalAlreadyTranslated = totalAlreadyTranslated + rep.totalCount
+				local eval = M.EvaluateModFilter(rep.id, rep.sourceLang, rep.officialLangs, targetMeta, s)
+				rep.shouldTranslate = eval.shouldTranslate
+				rep.skipReason = eval.skipReason
+				rep.skipLangMeta = eval.skipLangMeta
+				rep.skipByOfficialLoc = eval.skipByOfficialLoc
+				rep.isForced = eval.isForced
+
+				if not eval.shouldTranslate then
+					skippedModsCount = skippedModsCount + 1
 				else
+					eligibleModsCount = eligibleModsCount + 1
 					local modMissingEntries = {}
 					for _, entry in ipairs(rep.entries) do
 						totalModEntries = totalModEntries + 1
@@ -180,6 +236,7 @@ function M.StartBackgroundTranslation(manualTrigger)
 							local existingByText = M.ActiveTextCache[entry.sourceText]
 							if type(existingByText) == "string" and existingByText ~= "" then
 								cacheHitIdPairs[entry.key] = existingByText
+								cacheHitKeyOwners[entry.key] = rep.id
 								cacheHitsCount = cacheHitsCount + 1
 								totalAlreadyTranslated = totalAlreadyTranslated + 1
 							else
@@ -198,8 +255,22 @@ function M.StartBackgroundTranslation(manualTrigger)
 			end
 
 			if cacheHitsCount > 0 or next(backfilledTextPairs) ~= nil then
-				M.CommitBatchTranslations(targetMeta.code, cacheHitIdPairs, backfilledTextPairs, true)
+				M.CommitBatchTranslations(targetMeta.code, cacheHitIdPairs, backfilledTextPairs, true, cacheHitKeyOwners)
 				M.Log("Applied %d cached translations instantly!", cacheHitsCount)
+			end
+
+			if eligibleModsCount == 0 and skippedModsCount > 0 then
+				M.SetLiveState("status_all_skipped_fmt", skippedModsCount)
+				if manualTrigger then
+					M.UpdateHudBanner(
+						M.Tr("hud_all_skipped_title"),
+						M.Tr("hud_all_skipped_detail_fmt", skippedModsCount),
+						100,
+						5500
+					)
+				end
+				M.IsTranslating = false
+				return
 			end
 
 			local totalPendingEntries = totalModEntries - totalAlreadyTranslated
@@ -261,7 +332,7 @@ function M.StartBackgroundTranslation(manualTrigger)
 						bucket = {}
 						globalKeysBySource[entry.sourceText] = bucket
 					end
-					bucket[#bucket + 1] = entry.key
+					bucket[#bucket + 1] = { key = entry.key, modId = task.report.id }
 				end
 			end
 
@@ -319,20 +390,22 @@ function M.StartBackgroundTranslation(manualTrigger)
 
 						local newIdPairs = {}
 						local newTextPairs = {}
+						local newKeyOwners = {}
 						for srcText, dstText in pairs(batchRes.translations) do
 							newTextPairs[srcText] = dstText
-							local matchingKeys = globalKeysBySource[srcText]
-							if type(matchingKeys) == "table" then
-								for _, k in ipairs(matchingKeys) do
-									if not M.ActiveIdMap[k] then
-										newIdPairs[k] = dstText
+							local matchingItems = globalKeysBySource[srcText]
+							if type(matchingItems) == "table" then
+								for _, item in ipairs(matchingItems) do
+									if not M.ActiveIdMap[item.key] then
+										newIdPairs[item.key] = dstText
+										newKeyOwners[item.key] = item.modId
 										totalAlreadyTranslated = totalAlreadyTranslated + 1
 									end
 								end
 							end
 						end
 
-						M.CommitBatchTranslations(targetMeta.code, newIdPairs, newTextPairs, true)
+						M.CommitBatchTranslations(targetMeta.code, newIdPairs, newTextPairs, true, newKeyOwners)
 
 						local updatedPct = math.floor((totalAlreadyTranslated * 100) / math.max(1, totalModEntries))
 						M.UpdateHudBanner(
@@ -394,11 +467,18 @@ function OnMsg.ApplyModOptions(mod_id)
 	local myId = rawget(_ENV, "CurrentModId") or "JA3TradutorIA"
 	if mod_id == myId then
 		M.ApplyModUiLocalization()
-		local s, langChanged = M.SyncFromModOptions()
-		if langChanged then
-			local targetMeta = M.ResolveLanguage(s.targetLanguage)
-			M.LoadLanguageDatabases(targetMeta.code, true)
-			M.ApplySavedTranslationsToMemory(true)
+		local s, langChanged, filtersChanged = M.SyncFromModOptions()
+		if langChanged or filtersChanged then
+			if M.IsWorkerRunning() then
+				M.StopBackgroundTranslation("status_restarting")
+			end
+			M.LastScanReports = {}
+			if langChanged then
+				local targetMeta = M.ResolveLanguage(s.targetLanguage)
+				M.LoadLanguageDatabases(targetMeta.code, true)
+			end
+			M.ReapplyTranslationsWithCurrentFilters(true)
+			M.ApplyModUiLocalization()
 		end
 		if s.showHudBanner == false then
 			M.DestroyHudBanner()
@@ -436,13 +516,20 @@ function OnMsg.TranslationChanged()
 	pcall(function()
 		-- 1. Atualiza imediatamente toda a interface do próprio Mod para o novo idioma do jogo!
 		M.ApplyModUiLocalization()
-		-- 2. Reaplica as traduções de mods salvas (e caso TargetLanguage == "auto", acompanha o novo idioma do jogo!)
+		-- 2. Reaplica as traduções de mods salvas (e caso TargetLanguage == "auto" ou ignoreGameLanguage esteja ativo, acompanha o novo idioma do jogo!)
 		local s = M.LoadSettings()
 		local targetMeta = M.ResolveLanguage(s.targetLanguage)
 		local prevLoaded = M.LoadedLangCode
-		M.LoadLanguageDatabases(targetMeta.code, prevLoaded ~= targetMeta.code)
-		M.ApplySavedTranslationsToMemory(true)
-		if prevLoaded and prevLoaded ~= targetMeta.code and s.autoTranslate ~= false then
+		local targetChanged = (prevLoaded ~= targetMeta.code)
+		if targetChanged or s.ignoreGameLanguage == true then
+			if M.IsWorkerRunning() then
+				M.StopBackgroundTranslation("status_switching_lang")
+			end
+			M.LastScanReports = {}
+		end
+		M.LoadLanguageDatabases(targetMeta.code, targetChanged)
+		M.ReapplyTranslationsWithCurrentFilters(true)
+		if ((prevLoaded and targetChanged) or s.ignoreGameLanguage == true) and s.autoTranslate ~= false then
 			M.StartBackgroundTranslation(false)
 		end
 	end)

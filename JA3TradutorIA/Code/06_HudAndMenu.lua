@@ -231,15 +231,113 @@ local function ask_yes_no(title, bodyText)
 	return false
 end
 
-local function build_mods_report_text()
-	local reports = M.LastScanReports
+local function count_true_entries(tbl)
+	if type(tbl) ~= "table" then return 0 end
+	local n = 0
+	for k, v in pairs(tbl) do
+		if type(k) == "string" and v == true then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+function M.FormatModsFilterSummary(settings)
+	local s = settings or M.LoadSettings()
+	local scope = M.NormalizeScanScope and M.NormalizeScanScope(s.scanScope) or tostring(s.scanScope or "active")
+	if scope == "selected" then
+		return M.Tr("mods_summary_selected_fmt", count_true_entries(s.selectedMods))
+	elseif scope == "all" then
+		local excCount = count_true_entries(s.excludedMods)
+		if excCount > 0 then
+			return M.Tr("mods_summary_all_ignored_fmt", excCount)
+		end
+		return M.Tr("mods_summary_all")
+	else
+		local excCount = count_true_entries(s.excludedMods)
+		if excCount > 0 then
+			return M.Tr("mods_summary_active_ignored_fmt", excCount)
+		end
+		return M.Tr("mods_summary_active")
+	end
+end
+
+function M.FormatIgnoredLanguagesSummary(settings)
+	local s = settings or M.LoadSettings()
+	local parts = {}
+
+	if s.ignoreGameLanguage == true then
+		local gameMeta = M.GetGameLanguage()
+		parts[#parts + 1] = M.Tr("ignore_summary_game_fmt", gameMeta.display)
+	end
+
+	if type(s.ignoredLanguages) == "table" then
+		for _, l in ipairs(M.Languages) do
+			if s.ignoredLanguages[l.code] == true then
+				parts[#parts + 1] = l.display
+			end
+		end
+	end
+
+	if #parts > 0 then
+		if #parts > 3 then
+			return parts[1] .. ", " .. parts[2] .. ", +" .. tostring(#parts - 2)
+		end
+		return table.concat(parts, ", ")
+	end
+
+	if s.ignoreTargetLanguage ~= false then
+		return M.Tr("ignore_summary_target_only")
+	end
+	return M.Tr("ignore_summary_none")
+end
+
+local function format_lang_with_official(langMeta, fallbackMeta, byOfficial)
+	local disp = (type(langMeta) == "table" and langMeta.display)
+		or (type(fallbackMeta) == "table" and fallbackMeta.display)
+		or "?"
+	if byOfficial then
+		return disp .. " · " .. M.Tr("mod_status_official_tag")
+	end
+	return disp
+end
+
+local function format_mod_eval_status(rep, eval)
+	if eval.shouldTranslate then
+		local doneCount = 0
+		for _, e in ipairs(rep.entries) do
+			if M.ActiveIdMap[e.key] or M.ActiveTextCache[e.sourceText] then
+				doneCount = doneCount + 1
+			end
+		end
+		local pct = rep.totalCount > 0 and math.floor((doneCount * 100) / rep.totalCount) or 100
+		local progStr = string.format("%d/%d (%d%%)", doneCount, rep.totalCount, pct)
+		if eval.isForced then
+			return "[★] ", M.Tr("mod_status_forced_fmt", progStr)
+		end
+		return "[✓] ", progStr
+	elseif eval.skipReason == "user_excluded" then
+		return "[✗] ", M.Tr("mod_status_user_ignored")
+	elseif eval.skipReason == "not_selected" then
+		return "[✗] ", M.Tr("mod_status_not_selected")
+	elseif eval.skipReason == "target_lang" then
+		return "[⊘] ", M.Tr("mod_status_target_lang_fmt", format_lang_with_official(eval.skipLangMeta, rep.sourceLang, eval.skipByOfficialLoc))
+	elseif eval.skipReason == "game_lang" then
+		return "[⊘] ", M.Tr("mod_status_game_lang_fmt", format_lang_with_official(eval.skipLangMeta, rep.sourceLang, eval.skipByOfficialLoc))
+	elseif eval.skipReason == "ignored_lang" then
+		return "[⊘] ", M.Tr("mod_status_ignored_lang_fmt", format_lang_with_official(eval.skipLangMeta, rep.sourceLang, eval.skipByOfficialLoc))
+	end
+	return "[✗] ", M.Tr("mod_status_user_ignored")
+end
+
+local function build_mods_report_text(explicitReports)
 	local s = M.LoadSettings()
 	local targetMeta = M.ResolveLanguage(s.targetLanguage)
 	M.LoadLanguageDatabases(targetMeta.code, false)
 
+	local reports = explicitReports
 	if type(reports) ~= "table" or #reports == 0 then
-		reports = M.ScanAllTargetMods(s)
-		M.LastScanReports = reports
+		reports = M.ScanAllTargetMods(s, { forPicker = true, includeInactive = (s.scanScope == "all") })
 	end
 
 	if #reports == 0 then
@@ -251,24 +349,308 @@ local function build_mods_report_text()
 	}
 
 	for idx, r in ipairs(reports) do
-		local doneCount = 0
-		local sameLang = (M.NormalizeLangGroup(r.sourceLang.code) == M.NormalizeLangGroup(targetMeta.code))
-		if sameLang then
-			doneCount = r.totalCount
-		else
-			for _, e in ipairs(r.entries) do
-				if M.ActiveIdMap[e.key] or M.ActiveTextCache[e.sourceText] then
-					doneCount = doneCount + 1
-				end
-			end
-		end
-		local pct = r.totalCount > 0 and math.floor((doneCount * 100) / r.totalCount) or 100
-		local stateTag = sameLang and M.Tr("dlg_mods_native_lang") or string.format("%d/%d (%d%%)", doneCount, r.totalCount, pct)
+		local eval = M.EvaluateModFilter(r.id, r.sourceLang, r.officialLangs, targetMeta, s)
+		local prefix, stateTag = format_mod_eval_status(r, eval)
 		local activeTag = r.isActive and M.Tr("state_active") or M.Tr("state_inactive")
-		lines[#lines + 1] = M.Tr("dlg_mods_item_fmt", idx, r.title, activeTag, r.sourceLang.display, stateTag)
+		lines[#lines + 1] = M.Tr("dlg_mods_item_fmt", idx, prefix .. r.title, activeTag, r.sourceLang.display, stateTag)
 	end
 
 	return table.concat(lines, "\n")
+end
+
+local function open_mods_selection_menu(desktop, waitList)
+	local s = M.LoadSettings()
+	local showInactive = (s.scanScope == "all")
+	local didChange = false
+	local lastCursorIdx = 1
+
+	local pickerReports = M.ScanAllTargetMods(s, { forPicker = true, includeInactive = showInactive })
+
+	while true do
+		s = M.LoadSettings()
+		local targetMeta = M.ResolveLanguage(s.targetLanguage)
+		M.LoadLanguageDatabases(targetMeta.code, false)
+
+		local modeItem = M.Tr("mods_picker_mode_fmt", M.FormatScopeSetting(s.scanScope))
+		local enableAllItem = M.Tr("mods_picker_enable_all")
+		local pickManualItem = M.Tr("mods_picker_pick_manual")
+		local showInactiveItem = nil
+		if s.scanScope == "selected" then
+			local inactiveState = showInactive and M.Tr("state_on") or M.Tr("state_inactive")
+			showInactiveItem = M.Tr("mods_picker_show_inactive_fmt", inactiveState)
+		end
+		local reportItem = M.Tr("mods_picker_view_report")
+		local backItem = M.Tr("mods_picker_back")
+
+		local choices = {
+			modeItem,
+			enableAllItem,
+			pickManualItem,
+		}
+		if showInactiveItem then
+			choices[#choices + 1] = showInactiveItem
+		end
+		choices[#choices + 1] = reportItem
+
+		local mapChoiceToMod = {}
+		local mapChoiceToIndex = {}
+		for i = 1, #choices do
+			mapChoiceToIndex[choices[i]] = i
+		end
+
+		for _, r in ipairs(pickerReports) do
+			local eval = M.EvaluateModFilter(r.id, r.sourceLang, r.officialLangs, targetMeta, s)
+			local prefix, stateTag = format_mod_eval_status(r, eval)
+			local activeTag = r.isActive and M.Tr("state_active") or M.Tr("state_inactive")
+			local label = string.format("%s%s [%s | %s -> %s]", prefix, r.title, activeTag, r.sourceLang.display, stateTag)
+			if mapChoiceToMod[label] then
+				label = label .. " (" .. tostring(r.id) .. ")"
+			end
+			choices[#choices + 1] = label
+			mapChoiceToMod[label] = { report = r, eval = eval }
+			mapChoiceToIndex[label] = #choices
+		end
+
+		choices[#choices + 1] = backItem
+		mapChoiceToIndex[backItem] = #choices
+
+		local startSelection = choices[math.max(1, math.min(lastCursorIdx, #choices))]
+		local picked = waitList(
+			desktop,
+			choices,
+			M.Tr("dlg_mods_picker_title"),
+			startSelection,
+			16,
+			false,
+			"idJA3TradutorIAModsPicker"
+		)
+
+		if not picked or picked == backItem then
+			break
+		end
+
+		lastCursorIdx = mapChoiceToIndex[picked] or 1
+
+		if picked == modeItem then
+			local scopeChoices = {
+				M.Tr("opt_choice_scope_active"),
+				M.Tr("opt_choice_scope_all"),
+				M.Tr("opt_choice_scope_selected"),
+			}
+			local scopeMap = {
+				[scopeChoices[1]] = "active",
+				[scopeChoices[2]] = "all",
+				[scopeChoices[3]] = "selected",
+			}
+			local curScopeLabel = M.FormatScopeSetting(s.scanScope)
+			local selScopeLabel = waitList(desktop, scopeChoices, M.Tr("dlg_mods_scope_title"), curScopeLabel, 5, false, "idJA3TradutorIAScope")
+			local newScope = selScopeLabel and scopeMap[selScopeLabel]
+			if newScope and newScope ~= s.scanScope then
+				s.scanScope = newScope
+				sync_option_to_engine("ScanScope", newScope)
+				M.SaveSettings()
+				didChange = true
+				local needInactive = (newScope == "all")
+				if needInactive ~= showInactive then
+					showInactive = needInactive
+					pickerReports = M.ScanAllTargetMods(s, { forPicker = true, includeInactive = showInactive })
+				end
+			end
+		elseif picked == enableAllItem then
+			s.excludedMods = {}
+			if s.scanScope == "selected" then
+				s.selectedMods = type(s.selectedMods) == "table" and s.selectedMods or {}
+				for _, r in ipairs(pickerReports) do
+					s.selectedMods[r.id] = true
+				end
+			end
+			M.SaveSettings()
+			didChange = true
+		elseif picked == pickManualItem then
+			s.scanScope = "selected"
+			s.selectedMods = {}
+			s.excludedMods = {}
+			s.forcedMods = {}
+			sync_option_to_engine("ScanScope", "selected")
+			M.SaveSettings()
+			didChange = true
+		elseif showInactiveItem and picked == showInactiveItem then
+			showInactive = not showInactive
+			pickerReports = M.ScanAllTargetMods(s, { forPicker = true, includeInactive = showInactive })
+		elseif picked == reportItem then
+			show_info_box(M.Tr("dlg_mods_title"), build_mods_report_text(pickerReports))
+		else
+			local entry = mapChoiceToMod[picked]
+			if entry then
+				local r = entry.report
+				local eval = entry.eval
+				s.excludedMods = type(s.excludedMods) == "table" and s.excludedMods or {}
+				s.selectedMods = type(s.selectedMods) == "table" and s.selectedMods or {}
+				s.forcedMods = type(s.forcedMods) == "table" and s.forcedMods or {}
+
+				if eval.skipReason == "user_excluded" then
+					s.excludedMods[r.id] = nil
+					local postEval = M.EvaluateModFilter(r.id, r.sourceLang, r.officialLangs, targetMeta, s)
+					if not postEval.shouldTranslate and postEval.skipReason ~= "user_excluded" and postEval.skipReason ~= "not_selected" then
+						local _, reasonText = format_mod_eval_status(r, postEval)
+						if ask_yes_no(M.Tr("dlg_force_mod_title"), M.Tr("dlg_force_mod_confirm_fmt", r.title, reasonText)) then
+							s.forcedMods[r.id] = true
+						end
+					end
+					M.SaveSettings()
+					didChange = true
+				elseif eval.skipReason == "not_selected" then
+					local langEval = M.EvaluateLanguageIgnore(r.sourceLang and r.sourceLang.code, r.officialLangs, targetMeta, s)
+					if langEval.ignored and not s.forcedMods[r.id] then
+						local fakeEval = {
+							shouldTranslate = false,
+							skipReason = langEval.reason,
+							skipLangMeta = langEval.langMeta,
+							skipByOfficialLoc = langEval.byOfficial,
+						}
+						local _, reasonText = format_mod_eval_status(r, fakeEval)
+						if ask_yes_no(M.Tr("dlg_force_mod_title"), M.Tr("dlg_force_mod_confirm_fmt", r.title, reasonText)) then
+							s.selectedMods[r.id] = true
+							s.forcedMods[r.id] = true
+							M.SaveSettings()
+							didChange = true
+						end
+					else
+						s.selectedMods[r.id] = true
+						M.SaveSettings()
+						didChange = true
+					end
+				elseif eval.skipReason == "target_lang" or eval.skipReason == "game_lang" or eval.skipReason == "ignored_lang" then
+					local _, reasonText = format_mod_eval_status(r, eval)
+					if ask_yes_no(M.Tr("dlg_force_mod_title"), M.Tr("dlg_force_mod_confirm_fmt", r.title, reasonText)) then
+						s.forcedMods[r.id] = true
+						if s.scanScope == "selected" then
+							s.selectedMods[r.id] = true
+						else
+							s.excludedMods[r.id] = nil
+						end
+						M.SaveSettings()
+						didChange = true
+					end
+				elseif eval.shouldTranslate then
+					if eval.isForced then
+						s.forcedMods[r.id] = nil
+						if s.scanScope == "selected" then
+							s.selectedMods[r.id] = nil
+						end
+					else
+						if s.scanScope == "selected" then
+							s.selectedMods[r.id] = nil
+						else
+							s.excludedMods[r.id] = true
+						end
+					end
+					M.SaveSettings()
+					didChange = true
+				end
+			end
+		end
+	end
+
+	if didChange and M.OnFiltersChanged then
+		M.OnFiltersChanged()
+	end
+end
+
+local function open_ignore_languages_menu(desktop, waitList)
+	local didChange = false
+	local lastCursorIdx = 1
+
+	while true do
+		local s = M.LoadSettings()
+		local gameMeta = M.GetGameLanguage()
+		local targetMeta = M.ResolveLanguage(s.targetLanguage)
+
+		local gameMark = (s.ignoreGameLanguage == true) and "✓" or " "
+		local targetMark = (s.ignoreTargetLanguage ~= false) and "✓" or " "
+
+		local gameItem = M.Tr("ignore_game_lang_item_fmt", gameMark, gameMeta.display)
+		local targetItem = M.Tr("ignore_target_lang_item_fmt", targetMark, targetMeta.display)
+		local clearItem = M.Tr("ignore_clear_all")
+		local backItem = M.Tr("mods_picker_back")
+
+		local choices = {
+			gameItem,
+			targetItem,
+			clearItem,
+		}
+		local mapChoiceToLangCode = {}
+		local mapChoiceToIndex = {
+			[gameItem] = 1,
+			[targetItem] = 2,
+			[clearItem] = 3,
+		}
+
+		for _, l in ipairs(M.Languages) do
+			local isIgnored = (type(s.ignoredLanguages) == "table" and s.ignoredLanguages[l.code] == true)
+			local mark = isIgnored and "✓" or " "
+			local label = string.format("[%s] %s (%s)", mark, l.display, l.code)
+			choices[#choices + 1] = label
+			mapChoiceToLangCode[label] = l.code
+			mapChoiceToIndex[label] = #choices
+		end
+
+		choices[#choices + 1] = backItem
+		mapChoiceToIndex[backItem] = #choices
+
+		local startSelection = choices[math.max(1, math.min(lastCursorIdx, #choices))]
+		local picked = waitList(
+			desktop,
+			choices,
+			M.Tr("dlg_ignore_langs_title"),
+			startSelection,
+			16,
+			false,
+			"idJA3TradutorIAIgnoreLangs"
+		)
+
+		if not picked or picked == backItem then
+			break
+		end
+
+		lastCursorIdx = mapChoiceToIndex[picked] or 1
+
+		if picked == gameItem then
+			s.ignoreGameLanguage = not (s.ignoreGameLanguage == true)
+			sync_option_to_engine("IgnoreModLanguage", "auto")
+			M.SaveSettings()
+			didChange = true
+		elseif picked == targetItem then
+			s.ignoreTargetLanguage = not (s.ignoreTargetLanguage ~= false)
+			sync_option_to_engine("IgnoreModLanguage", "auto")
+			M.SaveSettings()
+			didChange = true
+		elseif picked == clearItem then
+			s.ignoreGameLanguage = false
+			s.ignoreTargetLanguage = true
+			s.ignoredLanguages = {}
+			sync_option_to_engine("IgnoreModLanguage", "auto")
+			M.SaveSettings()
+			didChange = true
+		else
+			local langCode = mapChoiceToLangCode[picked]
+			if langCode then
+				s.ignoredLanguages = type(s.ignoredLanguages) == "table" and s.ignoredLanguages or {}
+				if s.ignoredLanguages[langCode] == true then
+					s.ignoredLanguages[langCode] = nil
+				else
+					s.ignoredLanguages[langCode] = true
+				end
+				sync_option_to_engine("IgnoreModLanguage", "auto")
+				M.SaveSettings()
+				didChange = true
+			end
+		end
+	end
+
+	if didChange and M.OnFiltersChanged then
+		M.OnFiltersChanged()
+	end
 end
 
 function M.OpenControlMenu()
@@ -298,6 +680,8 @@ function M.OpenControlMenu()
 			local model = M.GetActiveModel(s)
 			local liveStatus = (M.GetLiveStatusText and M.GetLiveStatusText()) or M.LiveStatusLine or M.Tr("state_idle")
 			local tierSummary = M.FormatTierSummary(s)
+			local modsSummary = M.FormatModsFilterSummary(s)
+			local ignoreLangsSummary = M.FormatIgnoredLanguagesSummary(s)
 
 			local runActionLabel
 			if M.IsTranslating then
@@ -312,12 +696,13 @@ function M.OpenControlMenu()
 			local modelLabel = M.Tr("menu_5_model_fmt", model)
 			local langLabel = M.Tr("menu_6_lang_fmt", M.FormatTargetLangSetting(s.targetLanguage), targetMeta.display)
 			local quotaLabel = M.Tr("menu_7_quota_fmt", tierSummary)
-			local modsLabel = M.Tr("menu_8_mods")
+			local modsLabel = M.Tr("menu_8_mods_fmt", modsSummary)
+			local ignoreLangsLabel = M.Tr("menu_9_ignore_langs_fmt", ignoreLangsSummary)
 			local hudStateText = (s.showHudBanner ~= false) and M.Tr("state_on") or M.Tr("state_hidden")
-			local hudLabel = M.Tr("menu_9_hud_fmt", hudStateText)
+			local hudLabel = M.Tr("menu_10_hud_fmt", hudStateText)
 			local descStateText = (s.translateModDescriptions ~= false) and M.Tr("state_on") or M.Tr("state_inactive")
-			local descLabel = M.Tr("menu_desc_fmt", descStateText)
-			local retranslateLabel = M.Tr("menu_11_retranslate")
+			local descLabel = M.Tr("menu_11_desc_fmt", descStateText)
+			local retranslateLabel = M.Tr("menu_12_retranslate")
 			local closeLabel = M.Tr("menu_0_close")
 
 			local choices = {
@@ -329,6 +714,7 @@ function M.OpenControlMenu()
 				langLabel,
 				quotaLabel,
 				modsLabel,
+				ignoreLangsLabel,
 				hudLabel,
 				descLabel,
 				retranslateLabel,
@@ -340,7 +726,7 @@ function M.OpenControlMenu()
 				choices,
 				M.Tr("panel_title_fmt", M.Version),
 				choices[1],
-				12,
+				13,
 				false,
 				"idJA3TradutorIAMenu"
 			)
@@ -369,7 +755,7 @@ function M.OpenControlMenu()
 						targetMeta.code,
 						M.TextCacheCount,
 						M.IdMapCount
-					)
+					) .. M.Tr("dlg_status_filters_fmt", modsSummary, ignoreLangsSummary)
 				)
 			elseif picked == keyLabel then
 				if waitInput then
@@ -506,7 +892,9 @@ function M.OpenControlMenu()
 					)
 				)
 			elseif picked == modsLabel then
-				show_info_box(M.Tr("dlg_mods_title"), build_mods_report_text())
+				open_mods_selection_menu(desktop, waitList)
+			elseif picked == ignoreLangsLabel then
+				open_ignore_languages_menu(desktop, waitList)
 			elseif picked == hudLabel then
 				s.showHudBanner = not (s.showHudBanner ~= false)
 				sync_option_to_engine("ShowHudBanner", s.showHudBanner)
@@ -520,7 +908,7 @@ function M.OpenControlMenu()
 				s.translateModDescriptions = not (s.translateModDescriptions ~= false)
 				sync_option_to_engine("TranslateModDescriptions", s.translateModDescriptions)
 				M.SaveSettings()
-				M.ApplyModUiLocalization()
+				M.ReapplyTranslationsWithCurrentFilters(true)
 				if s.translateModDescriptions and s.autoTranslate ~= false then
 					M.StartBackgroundTranslation(true)
 				end

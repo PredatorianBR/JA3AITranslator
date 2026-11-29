@@ -11,6 +11,7 @@ if not M then
 end
 
 M.SettingsPath = M.DataDir .. "/settings.json"
+M.ModMetaPath = M.DataDir .. "/mod_meta.json"
 M.Settings = M.Settings or nil
 M.LoadedLangCode = M.LoadedLangCode or nil
 M.ActiveTextCache = M.ActiveTextCache or {}
@@ -18,6 +19,13 @@ M.ActiveIdMap = M.ActiveIdMap or {}
 M.TranslatedModDescriptions = M.TranslatedModDescriptions or {}
 M.TextCacheCount = M.TextCacheCount or 0
 M.IdMapCount = M.IdMapCount or 0
+M.ModMetaLoaded = M.ModMetaLoaded or false
+M.KeyOwners = M.KeyOwners or {}
+M.ModLangInfo = M.ModLangInfo or {}
+M.OriginalTranslationTable = M.OriginalTranslationTable or {}
+M.AppliedTranslationKeys = M.AppliedTranslationKeys or {}
+
+local ORIG_NIL = {}
 
 local function count_keys(t)
 	if type(t) ~= "table" then return 0 end
@@ -26,6 +34,18 @@ local function count_keys(t)
 		n = n + 1
 	end
 	return n
+end
+
+local function normalize_bool_map(tbl)
+	local out = {}
+	if type(tbl) == "table" then
+		for k, v in pairs(tbl) do
+			if v == true and type(k) == "string" and k ~= "" then
+				out[k] = true
+			end
+		end
+	end
+	return out
 end
 
 function M.EnsureDataDir()
@@ -64,6 +84,14 @@ function M.DefaultSettings()
 		targetLanguage = "auto",
 		autoTranslate = true,
 		scanScope = "active",
+		excludedMods = {},
+		selectedMods = {},
+		forcedMods = {},
+		ignoreTargetLanguage = true,
+		ignoreGameLanguage = false,
+		ignoredLanguages = {},
+		lastSyncedScanScope = "active",
+		lastSyncedIgnoreOption = "auto",
 		translateModDescriptions = true,
 		autoTuneQuota = true,
 		showHudBanner = true,
@@ -144,7 +172,9 @@ function M.LoadSettings()
 		end
 	end
 
+	local hadLastSyncedScope = false
 	if type(disk) == "table" then
+		hadLastSyncedScope = (disk.lastSyncedScanScope ~= nil)
 		for k, v in pairs(disk) do
 			if v ~= nil then
 				defaults[k] = v
@@ -154,6 +184,24 @@ function M.LoadSettings()
 
 	defaults.apiKeys = type(defaults.apiKeys) == "table" and defaults.apiKeys or {}
 	defaults.models = type(defaults.models) == "table" and defaults.models or {}
+	defaults.excludedMods = normalize_bool_map(defaults.excludedMods)
+	defaults.selectedMods = normalize_bool_map(defaults.selectedMods)
+	defaults.forcedMods = normalize_bool_map(defaults.forcedMods)
+	defaults.ignoredLanguages = normalize_bool_map(defaults.ignoredLanguages)
+	defaults.ignoreTargetLanguage = (defaults.ignoreTargetLanguage ~= false)
+	defaults.ignoreGameLanguage = (defaults.ignoreGameLanguage == true)
+
+	if M.NormalizeScanScope then
+		defaults.scanScope = M.NormalizeScanScope(defaults.scanScope)
+	elseif defaults.scanScope ~= "all" and defaults.scanScope ~= "selected" then
+		defaults.scanScope = "active"
+	end
+	if not hadLastSyncedScope then
+		defaults.lastSyncedScanScope = defaults.scanScope
+	end
+	if type(defaults.lastSyncedIgnoreOption) ~= "string" or defaults.lastSyncedIgnoreOption == "" then
+		defaults.lastSyncedIgnoreOption = "auto"
+	end
 
 	local prov = string.lower(tostring(defaults.provider or "gemini"))
 	defaults.provider = prov
@@ -173,8 +221,17 @@ end
 
 function M.SaveSettings()
 	if not M.Settings then return end
+	M.Settings.excludedMods = normalize_bool_map(M.Settings.excludedMods)
+	M.Settings.selectedMods = normalize_bool_map(M.Settings.selectedMods)
+	M.Settings.forcedMods = normalize_bool_map(M.Settings.forcedMods)
+	M.Settings.ignoredLanguages = normalize_bool_map(M.Settings.ignoredLanguages)
+
 	M.JsonObject(M.Settings.apiKeys)
 	M.JsonObject(M.Settings.models)
+	M.JsonObject(M.Settings.excludedMods)
+	M.JsonObject(M.Settings.selectedMods)
+	M.JsonObject(M.Settings.forcedMods)
+	M.JsonObject(M.Settings.ignoredLanguages)
 	M.WriteJsonFile(M.SettingsPath, M.Settings, true)
 
 	-- Salva backup compacto também no CurrentModStorageTable (limite 32 KB)
@@ -189,6 +246,15 @@ function M.SaveSettings()
 			models = M.Settings.models,
 			customEndpoint = M.Settings.customEndpoint,
 			targetLanguage = M.Settings.targetLanguage,
+			scanScope = M.Settings.scanScope,
+			excludedMods = M.Settings.excludedMods,
+			selectedMods = M.Settings.selectedMods,
+			forcedMods = M.Settings.forcedMods,
+			ignoreTargetLanguage = M.Settings.ignoreTargetLanguage,
+			ignoreGameLanguage = M.Settings.ignoreGameLanguage,
+			ignoredLanguages = M.Settings.ignoredLanguages,
+			lastSyncedScanScope = M.Settings.lastSyncedScanScope,
+			lastSyncedIgnoreOption = M.Settings.lastSyncedIgnoreOption,
 			translateModDescriptions = M.Settings.translateModDescriptions,
 			detectedTier = M.Settings.detectedTier,
 			detectedTierSummary = M.Settings.detectedTierSummary,
@@ -206,10 +272,11 @@ function M.SyncFromModOptions()
 	local s = M.LoadSettings()
 	local opts = rawget(_ENV, "CurrentModOptions")
 	if not opts then
-		return s, false
+		return s, false, false
 	end
 
 	local changed = false
+	local filtersChanged = false
 	local prevLang = M.ResolveLanguage(s.targetLanguage).code
 
 	local optAuto = opts.AutoTranslate
@@ -221,8 +288,6 @@ function M.SyncFromModOptions()
 	local optTarget = opts.TargetLanguage
 	if type(optTarget) == "string" and optTarget ~= "" then
 		local normTarget = M.IsAutoTargetLang(optTarget) and "auto" or optTarget
-		-- Se settings já veio migrado com idioma explícito e ModOptions nunca foi alterado pelo usuário (ainda no default "auto" inicial),
-		-- sincronizamos CurrentModOptions na primeira carga caso AccountStorage não tenha gravado override.
 		if s.targetLanguage ~= normTarget then
 			s.targetLanguage = normTarget
 			changed = true
@@ -254,10 +319,43 @@ function M.SyncFromModOptions()
 
 	local optScope = opts.ScanScope
 	if type(optScope) == "string" and optScope ~= "" then
-		local normScope = M.IsAllModsScope(optScope) and "all" or "active"
-		if s.scanScope ~= normScope then
-			s.scanScope = normScope
+		local normScope = M.NormalizeScanScope and M.NormalizeScanScope(optScope)
+			or (M.IsAllModsScope(optScope) and "all" or (optScope == "selected" and "selected" or "active"))
+		-- Só sobrescreve o escopo salvo no painel se o usuário realmente alterou ScanScope em Opções -> Mods
+		if normScope ~= s.lastSyncedScanScope then
+			s.lastSyncedScanScope = normScope
+			if s.scanScope ~= normScope then
+				s.scanScope = normScope
+				filtersChanged = true
+			end
 			changed = true
+		end
+	end
+
+	local optIgnore = opts.IgnoreModLanguage
+	if type(optIgnore) == "string" and optIgnore ~= "" then
+		local isAutoIgnore = (M.IsAutoIgnoreLang and M.IsAutoIgnoreLang(optIgnore)) or (optIgnore == "auto")
+		if not isAutoIgnore and optIgnore ~= s.lastSyncedIgnoreOption then
+			s.lastSyncedIgnoreOption = optIgnore
+			if optIgnore == "game" then
+				s.ignoreGameLanguage = true
+				s.ignoreTargetLanguage = true
+				s.ignoredLanguages = {}
+			elseif optIgnore == "none" then
+				s.ignoreGameLanguage = false
+				s.ignoreTargetLanguage = true
+				s.ignoredLanguages = {}
+			else
+				local resolvedIgnore = M.ResolveLanguage(optIgnore)
+				s.ignoreGameLanguage = false
+				s.ignoreTargetLanguage = true
+				s.ignoredLanguages = {}
+				if resolvedIgnore and resolvedIgnore.code then
+					s.ignoredLanguages[resolvedIgnore.code] = true
+				end
+			end
+			changed = true
+			filtersChanged = true
 		end
 	end
 
@@ -265,6 +363,7 @@ function M.SyncFromModOptions()
 	if optDesc ~= nil and s.translateModDescriptions ~= optDesc then
 		s.translateModDescriptions = optDesc
 		changed = true
+		filtersChanged = true
 	end
 
 	local optTune = opts.AutoTuneQuota
@@ -285,7 +384,263 @@ function M.SyncFromModOptions()
 	end
 
 	local newLang = M.ResolveLanguage(s.targetLanguage).code
-	return s, (prevLang ~= newLang)
+	return s, (prevLang ~= newLang), filtersChanged
+end
+
+-- ============================================================================
+-- Metadados de Mods (Dono de cada chave + Idiomas detectados/oficiais)
+-- e Avaliação Centralizada de Filtros de Mods e Idiomas Ignorados
+-- ============================================================================
+
+function M.LoadModMeta(forceReload)
+	if M.ModMetaLoaded and not forceReload then
+		return M.KeyOwners, M.ModLangInfo
+	end
+	M.ModMetaLoaded = true
+
+	local disk = M.ReadJsonFile(M.ModMetaPath)
+	if type(disk) == "table" then
+		if type(disk.keyOwners) == "table" then
+			for k, modId in pairs(disk.keyOwners) do
+				if type(k) == "string" and type(modId) == "string" and modId ~= "" then
+					M.KeyOwners[k] = modId
+				end
+			end
+		end
+		if type(disk.modLangs) == "table" then
+			for modId, info in pairs(disk.modLangs) do
+				if type(modId) == "string" and type(info) == "table" then
+					local offMap = {}
+					if type(info.official) == "table" then
+						for ok, ov in pairs(info.official) do
+							if type(ok) == "number" and type(ov) == "string" and ov ~= "" then
+								offMap[ov] = true
+							elseif type(ok) == "string" and ov == true then
+								offMap[ok] = true
+							end
+						end
+					end
+					M.ModLangInfo[modId] = {
+						source = type(info.source) == "string" and info.source or nil,
+						official = offMap,
+					}
+				end
+			end
+		end
+	end
+
+	return M.KeyOwners, M.ModLangInfo
+end
+
+function M.SaveModMeta()
+	local serializedLangs = M.JsonObject({})
+	for modId, info in pairs(M.ModLangInfo) do
+		if type(modId) == "string" and type(info) == "table" then
+			local offMap = M.JsonObject({})
+			if type(info.official) == "table" then
+				for langCode, flag in pairs(info.official) do
+					if flag == true and type(langCode) == "string" then
+						offMap[langCode] = true
+					end
+				end
+			end
+			serializedLangs[modId] = M.JsonObject({
+				source = info.source or "",
+				official = offMap,
+			})
+		end
+	end
+	M.JsonObject(M.KeyOwners)
+	M.WriteJsonFile(M.ModMetaPath, M.JsonObject({
+		keyOwners = M.KeyOwners,
+		modLangs = serializedLangs,
+	}), true)
+end
+
+local function official_maps_equal(a, b)
+	a = type(a) == "table" and a or {}
+	b = type(b) == "table" and b or {}
+	for k, v in pairs(a) do
+		if v == true and b[k] ~= true then return false end
+	end
+	for k, v in pairs(b) do
+		if v == true and a[k] ~= true then return false end
+	end
+	return true
+end
+
+function M.RegisterModScanMeta(reports)
+	if type(reports) ~= "table" then return end
+	M.LoadModMeta(false)
+
+	local dirty = false
+	for _, rep in ipairs(reports) do
+		if type(rep) == "table" and type(rep.id) == "string" and rep.id ~= "" then
+			local srcCode = type(rep.sourceLang) == "table" and rep.sourceLang.code or nil
+			local offMap = normalize_bool_map(rep.officialLangs)
+			local prev = M.ModLangInfo[rep.id]
+			if not prev or prev.source ~= srcCode or not official_maps_equal(prev.official, offMap) then
+				M.ModLangInfo[rep.id] = { source = srcCode, official = offMap }
+				dirty = true
+			end
+
+			if type(rep.entries) == "table" then
+				for _, e in ipairs(rep.entries) do
+					if type(e) == "table" and type(e.key) == "string" and e.key ~= "" then
+						if M.KeyOwners[e.key] ~= rep.id then
+							M.KeyOwners[e.key] = rep.id
+							dirty = true
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if dirty then
+		M.SaveModMeta()
+	end
+end
+
+function M.GetKeyOwnerModId(keyStr)
+	if type(keyStr) ~= "string" or keyStr == "" then return nil end
+	if keyStr:sub(1, 4) == "opt|" then
+		return keyStr:match("^opt|([^|]+)|")
+	elseif keyStr:sub(1, 5) == "desc|" then
+		return keyStr:sub(6)
+	end
+	M.LoadModMeta(false)
+	return M.KeyOwners[keyStr]
+end
+
+local function lang_matches_mod(checkMeta, sourceCode, officialMap)
+	if type(checkMeta) ~= "table" or type(checkMeta.code) ~= "string" or checkMeta.code == "" then
+		return false, false
+	end
+	if type(sourceCode) == "string" and sourceCode ~= "" then
+		if M.LanguagesMatch(sourceCode, checkMeta.code, false) then
+			return true, false
+		end
+	end
+	if type(officialMap) == "table" then
+		for offCode, isPresent in pairs(officialMap) do
+			if isPresent == true and M.LanguagesMatch(offCode, checkMeta.code, true) then
+				return true, true
+			end
+		end
+	end
+	return false, false
+end
+
+function M.EvaluateLanguageIgnore(sourceCode, officialMap, targetLangMeta, settings)
+	local s = settings or M.LoadSettings()
+	targetLangMeta = targetLangMeta or M.ResolveLanguage(s.targetLanguage)
+
+	-- 1. Idioma destino da tradução (ativado por padrão)
+	if s.ignoreTargetLanguage ~= false then
+		local matched, byOfficial = lang_matches_mod(targetLangMeta, sourceCode, officialMap)
+		if matched then
+			return {
+				ignored = true,
+				reason = "target_lang",
+				langMeta = targetLangMeta,
+				byOfficial = byOfficial,
+			}
+		end
+	end
+
+	-- 2. Idioma atual do jogo (GetLanguage())
+	if s.ignoreGameLanguage == true then
+		local gameMeta = M.GetGameLanguage()
+		local matched, byOfficial = lang_matches_mod(gameMeta, sourceCode, officialMap)
+		if matched then
+			return {
+				ignored = true,
+				reason = "game_lang",
+				langMeta = gameMeta,
+				byOfficial = byOfficial,
+			}
+		end
+	end
+
+	-- 3. Idiomas escolhidos pelo usuário para ignorar
+	if type(s.ignoredLanguages) == "table" then
+		for _, langMeta in ipairs(M.Languages) do
+			if s.ignoredLanguages[langMeta.code] == true then
+				local matched, byOfficial = lang_matches_mod(langMeta, sourceCode, officialMap)
+				if matched then
+					return {
+						ignored = true,
+						reason = "ignored_lang",
+						langMeta = langMeta,
+						byOfficial = byOfficial,
+					}
+				end
+			end
+		end
+	end
+
+	return { ignored = false }
+end
+
+function M.EvaluateModFilter(modId, sourceLangMeta, officialMap, targetLangMeta, settings)
+	local s = settings or M.LoadSettings()
+	targetLangMeta = targetLangMeta or M.ResolveLanguage(s.targetLanguage)
+	modId = tostring(modId or "")
+
+	if modId == "" then
+		return { shouldTranslate = false, skipReason = "user_excluded" }
+	end
+
+	M.LoadModMeta(false)
+
+	-- 1. Escolha manual de mods (escopo "selected" = allowlist; "active"/"all" = blocklist)
+	if s.scanScope == "selected" then
+		if not (type(s.selectedMods) == "table" and s.selectedMods[modId] == true) then
+			return { shouldTranslate = false, skipReason = "not_selected" }
+		end
+	else
+		if type(s.excludedMods) == "table" and s.excludedMods[modId] == true then
+			return { shouldTranslate = false, skipReason = "user_excluded" }
+		end
+	end
+
+	-- 2. Override explícito do usuário para forçar tradução deste mod mesmo que o idioma seja ignorado
+	if type(s.forcedMods) == "table" and s.forcedMods[modId] == true then
+		return { shouldTranslate = true, isForced = true }
+	end
+
+	-- 3. Regras de idioma ignorado (usa idioma detectado + loctables oficiais)
+	local srcCode = (type(sourceLangMeta) == "table" and sourceLangMeta.code)
+		or (type(sourceLangMeta) == "string" and sourceLangMeta)
+		or nil
+	local offMap = officialMap
+	local cached = M.ModLangInfo[modId]
+	if type(cached) == "table" then
+		if not srcCode or srcCode == "" then
+			srcCode = cached.source
+		end
+		if not offMap then
+			offMap = cached.official
+		end
+	end
+
+	local langEval = M.EvaluateLanguageIgnore(srcCode, offMap, targetLangMeta, s)
+	if langEval.ignored then
+		return {
+			shouldTranslate = false,
+			skipReason = langEval.reason,
+			skipLangMeta = langEval.langMeta,
+			skipByOfficialLoc = langEval.byOfficial,
+		}
+	end
+
+	return { shouldTranslate = true }
+end
+
+function M.IsModAllowedForTranslation(modId, settings, targetLangMeta)
+	local res = M.EvaluateModFilter(modId, nil, nil, targetLangMeta, settings)
+	return res.shouldTranslate == true
 end
 
 -- ============================================================================
@@ -306,6 +661,8 @@ function M.LoadLanguageDatabases(langCode, forceReload)
 		return M.ActiveIdMap, M.ActiveTextCache
 	end
 
+	M.LoadModMeta(false)
+
 	local textCache = M.ReadJsonFile(M.GetCacheFilePath(langCode))
 	if type(textCache) ~= "table" then
 		textCache = {}
@@ -322,9 +679,14 @@ function M.LoadLanguageDatabases(langCode, forceReload)
 	M.TextCacheCount = count_keys(textCache)
 	M.IdMapCount = count_keys(idMap)
 	M.TranslatedModDescriptions = {}
+	local s = M.LoadSettings()
+	local targetMeta = M.ResolveLanguage(s.targetLanguage)
 	for k, v in pairs(idMap) do
 		if type(k) == "string" and k:sub(1, 5) == "desc|" and type(v) == "string" and v ~= "" then
-			M.TranslatedModDescriptions[k:sub(6)] = v
+			local modId = k:sub(6)
+			if M.IsModAllowedForTranslation(modId, s, targetMeta) then
+				M.TranslatedModDescriptions[modId] = v
+			end
 		end
 	end
 
@@ -411,11 +773,115 @@ local function apply_mod_option_entry(modsDict, key, translatedText)
 	return updated
 end
 
--- Injeta todas as traduções salvas em memória (TranslationTable + ModOptions)
+-- Restaura o texto original de uma ModItemOption quando o mod passa a ser ignorado
+local function revert_mod_option_entry(modsDict, key)
+	if type(modsDict) ~= "table" then return false end
+	local modId, optName, field = key:match("^opt|([^|]+)|([^|]+)|([^|]+)$")
+	if not modId or not optName then
+		-- Para choices, apenas invalida cache de propriedades do mod para o hook GetOptionMeta recriar
+		local cModId = key:match("^opt|([^|]+)|")
+		local cModDef = cModId and modsDict[cModId]
+		if type(cModDef) == "table" and type(cModDef.options) == "table" then
+			cModDef.options.properties = nil
+			return true
+		end
+		return false
+	end
+
+	local modDef = modsDict[modId]
+	if not modDef then
+		return false
+	end
+
+	local reverted = false
+	local function restore_option_item(item)
+		if type(item) ~= "table" or item.name ~= optName then return end
+		if field == "DisplayName" or field == "Help" then
+			local origField = "__ja3tr_orig_" .. field
+			local origVal = rawget(item, origField)
+			if origVal ~= nil and item[field] ~= origVal then
+				item[field] = origVal
+				reverted = true
+			end
+		end
+	end
+
+	if type(modDef.GetOptionItems) == "function" then
+		local ok, optItems = pcall(modDef.GetOptionItems, modDef)
+		if ok and type(optItems) == "table" then
+			for _, item in ipairs(optItems) do
+				restore_option_item(item)
+			end
+		end
+	end
+
+	if type(modDef.items) == "table" then
+		for _, item in ipairs(modDef.items) do
+			restore_option_item(item)
+		end
+	end
+
+	if reverted and type(modDef.options) == "table" then
+		modDef.options.properties = nil
+	end
+	return reverted
+end
+
+local function apply_numeric_translation(transTable, numId, dstText)
+	if M.OriginalTranslationTable[numId] == nil then
+		local prev = transTable[numId]
+		M.OriginalTranslationTable[numId] = (prev == nil) and ORIG_NIL or prev
+	end
+	if transTable[numId] ~= dstText then
+		transTable[numId] = dstText
+		return true
+	end
+	return false
+end
+
+local function revert_numeric_translation(transTable, numId)
+	local orig = M.OriginalTranslationTable[numId]
+	if orig == nil then
+		return false
+	end
+	local targetVal = nil
+	if orig ~= ORIG_NIL then
+		targetVal = orig
+	end
+	if transTable[numId] ~= targetVal then
+		transTable[numId] = targetVal
+		return true
+	end
+	return false
+end
+
+-- Coleta chaves usadas por mods permitidos (evita reverter ID compartilhado entre um mod ignorado e um permitido)
+local function collect_allowed_report_keys(s, targetMeta)
+	local allowedKeys = {}
+	if type(M.LastScanReports) == "table" then
+		for _, rep in ipairs(M.LastScanReports) do
+			if type(rep) == "table" and rep.id then
+				local eval = M.EvaluateModFilter(rep.id, rep.sourceLang, rep.officialLangs, targetMeta, s)
+				if eval.shouldTranslate and type(rep.entries) == "table" then
+					for _, e in ipairs(rep.entries) do
+						if type(e) == "table" and type(e.key) == "string" then
+							allowedKeys[e.key] = true
+						end
+					end
+				end
+			end
+		end
+	end
+	return allowedKeys
+end
+
+-- Injeta todas as traduções salvas permitidas em memória e reverte traduções de mods agora ignorados
 function M.ApplySavedTranslationsToMemory(refreshUi)
 	local s = M.LoadSettings()
-	local langCode = M.ResolveLanguage(s.targetLanguage).code
+	local targetMeta = M.ResolveLanguage(s.targetLanguage)
+	local langCode = targetMeta.code
 	local idMap = M.LoadLanguageDatabases(langCode, false)
+	M.LoadModMeta(false)
 
 	local transTable = rawget(_ENV, "TranslationTable")
 	if type(transTable) ~= "table" then
@@ -423,43 +889,133 @@ function M.ApplySavedTranslationsToMemory(refreshUi)
 	end
 
 	local modsDict = rawget(_ENV, "Mods")
+	local allowedReportKeys = collect_allowed_report_keys(s, targetMeta)
 	local appliedCount = 0
+	local changedAny = false
+
+	-- Reconstrói o mapa de descrições traduzidas respeitando os filtros ativos
+	M.TranslatedModDescriptions = {}
 
 	for k, v in pairs(idMap) do
 		if type(v) == "string" and v ~= "" then
-			local numId = tonumber(k)
-			if numId then
-				if transTable[numId] ~= v then
-					transTable[numId] = v
-					appliedCount = appliedCount + 1
+			local keyStr = tostring(k)
+			local ownerModId = M.GetKeyOwnerModId(keyStr)
+			local allowed = true
+			if ownerModId and not allowedReportKeys[keyStr] then
+				allowed = M.IsModAllowedForTranslation(ownerModId, s, targetMeta)
+			end
+
+			local numId = tonumber(keyStr)
+			if allowed then
+				if numId then
+					if apply_numeric_translation(transTable, numId, v) then
+						appliedCount = appliedCount + 1
+						changedAny = true
+					end
+					M.AppliedTranslationKeys[keyStr] = true
+				elseif keyStr:sub(1, 4) == "opt|" then
+					if apply_mod_option_entry(modsDict, keyStr, v) then
+						appliedCount = appliedCount + 1
+						changedAny = true
+					end
+					M.AppliedTranslationKeys[keyStr] = true
+				elseif keyStr:sub(1, 5) == "desc|" then
+					local modId = keyStr:sub(6)
+					if s.translateModDescriptions ~= false then
+						M.TranslatedModDescriptions[modId] = v
+						appliedCount = appliedCount + 1
+						M.AppliedTranslationKeys[keyStr] = true
+					else
+						M.AppliedTranslationKeys[keyStr] = nil
+					end
 				end
-			elseif type(k) == "string" and k:sub(1, 4) == "opt|" then
-				if apply_mod_option_entry(modsDict, k, v) then
-					appliedCount = appliedCount + 1
+			else
+				-- Mod está ignorado pelos filtros atuais: reverte se estava aplicado anteriormente
+				if M.AppliedTranslationKeys[keyStr] then
+					if numId then
+						if revert_numeric_translation(transTable, numId) then
+							changedAny = true
+						end
+					elseif keyStr:sub(1, 4) == "opt|" then
+						if revert_mod_option_entry(modsDict, keyStr) then
+							changedAny = true
+						end
+					elseif keyStr:sub(1, 5) == "desc|" then
+						changedAny = true
+					end
+					M.AppliedTranslationKeys[keyStr] = nil
 				end
-			elseif type(k) == "string" and k:sub(1, 5) == "desc|" then
-				local modId = k:sub(6)
-				M.TranslatedModDescriptions[modId] = v
-				appliedCount = appliedCount + 1
 			end
 		end
 	end
 
-	if refreshUi and appliedCount > 0 then
+	-- Garante também que chaves aplicadas antes mas ausentes no idMap atual (ex: troca de idioma) sejam revertidas
+	for keyStr in pairs(M.AppliedTranslationKeys) do
+		if idMap[keyStr] == nil then
+			local numId = tonumber(keyStr)
+			if numId then
+				if revert_numeric_translation(transTable, numId) then
+					changedAny = true
+				end
+			elseif keyStr:sub(1, 4) == "opt|" then
+				if revert_mod_option_entry(modsDict, keyStr) then
+					changedAny = true
+				end
+			elseif keyStr:sub(1, 5) == "desc|" then
+				changedAny = true
+			end
+			M.AppliedTranslationKeys[keyStr] = nil
+		end
+	end
+
+	-- Invalida cache de propriedades de opções de mods ignorados para o hook GetOptionMeta refletir imediatamente
+	if type(modsDict) == "table" then
+		for modId, modDef in pairs(modsDict) do
+			if type(modDef) == "table" and type(modDef.options) == "table" then
+				if not M.IsModAllowedForTranslation(modId, s, targetMeta) then
+					modDef.options.properties = nil
+				end
+			end
+		end
+	end
+
+	if refreshUi and (appliedCount > 0 or changedAny) then
+		if M.ApplyModUiLocalization then
+			pcall(M.ApplyModUiLocalization)
+		end
 		M.RefreshGameUiTexts()
 	end
 
 	return appliedCount
 end
 
--- Aplica e persiste imediatamente um lote recém-traduzido (ou recuperado do cache)
-function M.CommitBatchTranslations(langCode, newIdPairs, newTextPairs, refreshUi)
-	M.LoadLanguageDatabases(langCode, false)
+function M.ReapplyTranslationsWithCurrentFilters(refreshUi)
+	return M.ApplySavedTranslationsToMemory(refreshUi)
+end
 
+-- Aplica e persiste imediatamente um lote recém-traduzido (ou recuperado do cache)
+function M.CommitBatchTranslations(langCode, newIdPairs, newTextPairs, refreshUi, newKeyOwners)
+	M.LoadLanguageDatabases(langCode, false)
+	M.LoadModMeta(false)
+
+	local s = M.LoadSettings()
+	local targetMeta = M.ResolveLanguage(s.targetLanguage)
 	local transTable = rawget(_ENV, "TranslationTable")
 	local modsDict = rawget(_ENV, "Mods")
 	local idDirty = false
 	local textDirty = false
+	local metaDirty = false
+
+	if type(newKeyOwners) == "table" then
+		for k, modId in pairs(newKeyOwners) do
+			if type(k) == "string" and k ~= "" and type(modId) == "string" and modId ~= "" then
+				if M.KeyOwners[k] ~= modId then
+					M.KeyOwners[k] = modId
+					metaDirty = true
+				end
+			end
+		end
+	end
 
 	if type(newTextPairs) == "table" then
 		for srcText, dstText in pairs(newTextPairs) do
@@ -487,13 +1043,22 @@ function M.CommitBatchTranslations(langCode, newIdPairs, newTextPairs, refreshUi
 					idDirty = true
 				end
 
-				local numId = tonumber(keyStr)
-				if numId and type(transTable) == "table" then
-					transTable[numId] = dstText
-				elseif keyStr:sub(1, 4) == "opt|" then
-					apply_mod_option_entry(modsDict, keyStr, dstText)
-				elseif keyStr:sub(1, 5) == "desc|" then
-					M.TranslatedModDescriptions[keyStr:sub(6)] = dstText
+				local ownerModId = M.GetKeyOwnerModId(keyStr)
+				local allowed = (not ownerModId) or M.IsModAllowedForTranslation(ownerModId, s, targetMeta)
+				if allowed then
+					local numId = tonumber(keyStr)
+					if numId and type(transTable) == "table" then
+						apply_numeric_translation(transTable, numId, dstText)
+						M.AppliedTranslationKeys[keyStr] = true
+					elseif keyStr:sub(1, 4) == "opt|" then
+						apply_mod_option_entry(modsDict, keyStr, dstText)
+						M.AppliedTranslationKeys[keyStr] = true
+					elseif keyStr:sub(1, 5) == "desc|" then
+						if s.translateModDescriptions ~= false then
+							M.TranslatedModDescriptions[keyStr:sub(6)] = dstText
+							M.AppliedTranslationKeys[keyStr] = true
+						end
+					end
 				end
 			end
 		end
@@ -505,7 +1070,13 @@ function M.CommitBatchTranslations(langCode, newIdPairs, newTextPairs, refreshUi
 	if textDirty then
 		M.WriteJsonFile(M.GetCacheFilePath(langCode), M.ActiveTextCache, true)
 	end
+	if metaDirty then
+		M.SaveModMeta()
+	end
 	if refreshUi and (idDirty or textDirty) then
+		if M.ApplyModUiLocalization then
+			pcall(M.ApplyModUiLocalization)
+		end
 		M.RefreshGameUiTexts()
 	end
 
@@ -517,23 +1088,41 @@ function M.ClearLanguageCache(langCode, clearTextCacheToo)
 	langCode = langCode or M.ResolveLanguage(M.LoadSettings().targetLanguage).code
 	M.LoadLanguageDatabases(langCode, false)
 
+	-- Restaura textos originais em TranslationTable
+	local transTable = rawget(_ENV, "TranslationTable")
+	if type(transTable) == "table" then
+		for keyStr in pairs(M.AppliedTranslationKeys) do
+			local numId = tonumber(keyStr)
+			if numId then
+				revert_numeric_translation(transTable, numId)
+			end
+		end
+	end
+
 	-- Restaura textos originais de ModItemOption antes de limpar
 	local modsDict = rawget(_ENV, "Mods")
 	if type(modsDict) == "table" then
 		for _, modDef in pairs(modsDict) do
-			if type(modDef) == "table" and type(modDef.items) == "table" then
-				for _, item in ipairs(modDef.items) do
-					if type(item) == "table" then
-						local origDisp = rawget(item, "__ja3tr_orig_DisplayName")
-						if origDisp ~= nil then item.DisplayName = origDisp end
-						local origHelp = rawget(item, "__ja3tr_orig_Help")
-						if origHelp ~= nil then item.Help = origHelp end
+			if type(modDef) == "table" then
+				if type(modDef.items) == "table" then
+					for _, item in ipairs(modDef.items) do
+						if type(item) == "table" then
+							local origDisp = rawget(item, "__ja3tr_orig_DisplayName")
+							if origDisp ~= nil then item.DisplayName = origDisp end
+							local origHelp = rawget(item, "__ja3tr_orig_Help")
+							if origHelp ~= nil then item.Help = origHelp end
+						end
 					end
+				end
+				if type(modDef.options) == "table" then
+					modDef.options.properties = nil
 				end
 			end
 		end
 	end
 
+	M.AppliedTranslationKeys = {}
+	M.TranslatedModDescriptions = {}
 	M.ActiveIdMap = {}
 	M.IdMapCount = 0
 	M.WriteJsonFile(M.GetIdMapFilePath(langCode), M.ActiveIdMap, true)
@@ -543,4 +1132,9 @@ function M.ClearLanguageCache(langCode, clearTextCacheToo)
 		M.TextCacheCount = 0
 		M.WriteJsonFile(M.GetCacheFilePath(langCode), M.ActiveTextCache, true)
 	end
+
+	if M.ApplyModUiLocalization then
+		pcall(M.ApplyModUiLocalization)
+	end
+	M.RefreshGameUiTexts()
 end

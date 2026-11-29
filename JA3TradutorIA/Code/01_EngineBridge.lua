@@ -49,18 +49,20 @@ end
 -- Serializador JSON determinístico (suporta objetos {} vs arrays [] explícitos)
 -- ============================================================================
 
-local JSON_ARRAY_TAG = {}
-local JSON_OBJECT_TAG = {}
+local JSON_ARRAY_SET = setmetatable({}, { __mode = "k" })
+local JSON_OBJECT_SET = setmetatable({}, { __mode = "k" })
 
 function M.JsonArray(t)
 	t = t or {}
-	rawset(t, JSON_ARRAY_TAG, true)
+	JSON_ARRAY_SET[t] = true
+	JSON_OBJECT_SET[t] = nil
 	return t
 end
 
 function M.JsonObject(t)
 	t = t or {}
-	rawset(t, JSON_OBJECT_TAG, true)
+	JSON_OBJECT_SET[t] = true
+	JSON_ARRAY_SET[t] = nil
 	return t
 end
 
@@ -87,16 +89,14 @@ function M.JsonEscape(s)
 end
 
 local function is_json_array(t)
-	if rawget(t, JSON_ARRAY_TAG) then return true end
-	if rawget(t, JSON_OBJECT_TAG) then return false end
+	if JSON_ARRAY_SET[t] then return true end
+	if JSON_OBJECT_SET[t] then return false end
 	local count = 0
-	for k, v in pairs(t) do
-		if k ~= JSON_ARRAY_TAG and k ~= JSON_OBJECT_TAG then
-			if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then
-				return false
-			end
-			count = count + 1
+	for k in pairs(t) do
+		if type(k) ~= "number" or k < 1 or k % 1 ~= 0 then
+			return false
 		end
+		count = count + 1
 	end
 	if count == 0 then
 		return false -- tabelas vazias sem marcador viram "{}"
@@ -134,7 +134,7 @@ local function encode_value(val, depth)
 			local parts = {}
 			local keys = {}
 			for k in pairs(val) do
-				if k ~= JSON_ARRAY_TAG and k ~= JSON_OBJECT_TAG and val[k] ~= nil then
+				if val[k] ~= nil then
 					keys[#keys + 1] = k
 				end
 			end
@@ -251,17 +251,26 @@ for _, l in ipairs(M.Languages) do
 end
 M.LangByJa3["Latam"] = M.LangByCode["es"]
 
-function M.ResolveLanguage(choiceOrCode)
-	local isAuto = (not choiceOrCode or choiceOrCode == "" or choiceOrCode == "auto"
-		or choiceOrCode == "Auto (Idioma do Jogo)" or choiceOrCode == "Auto (Game Language)")
-	if type(choiceOrCode) == "string" and not isAuto then
-		local byDisp = M.LangByDisplay[choiceOrCode]
-		if byDisp then return byDisp end
-		local byCode = M.LangByCode[choiceOrCode] or M.LangByCode[string.lower(choiceOrCode)]
-		if byCode then return byCode end
-		local byJa3 = M.LangByJa3[choiceOrCode]
-		if byJa3 then return byJa3 end
+-- Mapeamento case-insensitive para valores internos de idioma do motor JA3
+M.LangByJa3Lower = {}
+for k, v in pairs(M.LangByJa3) do
+	M.LangByJa3Lower[string.lower(k)] = v
+end
+
+function M.ResolveJa3Language(ja3Lang)
+	if type(ja3Lang) ~= "string" then return nil end
+	local clean = M.Trim(ja3Lang)
+	if clean == "" or string.lower(clean) == "any" then
+		return nil
 	end
+	return M.LangByJa3[clean]
+		or M.LangByJa3Lower[string.lower(clean)]
+		or M.LangByCode[clean]
+		or M.LangByCode[string.lower(clean)]
+		or M.LangByDisplay[clean]
+end
+
+function M.GetGameLanguage()
 	local getLang = rawget(_ENV, "GetLanguage")
 	local gameLang = getLang and getLang() or "English"
 	if M.LangByJa3[gameLang] then
@@ -279,6 +288,20 @@ function M.ResolveLanguage(choiceOrCode)
 	return M.LangByCode["en"]
 end
 
+function M.ResolveLanguage(choiceOrCode)
+	local isAuto = (not choiceOrCode or choiceOrCode == "" or choiceOrCode == "auto"
+		or choiceOrCode == "Auto (Idioma do Jogo)" or choiceOrCode == "Auto (Game Language)")
+	if type(choiceOrCode) == "string" and not isAuto then
+		local byDisp = M.LangByDisplay[choiceOrCode]
+		if byDisp then return byDisp end
+		local byCode = M.LangByCode[choiceOrCode] or M.LangByCode[string.lower(choiceOrCode)]
+		if byCode then return byCode end
+		local byJa3 = M.LangByJa3[choiceOrCode] or M.LangByJa3Lower[string.lower(choiceOrCode)]
+		if byJa3 then return byJa3 end
+	end
+	return M.GetGameLanguage()
+end
+
 function M.NormalizeLangGroup(code)
 	if not code then return "" end
 	local low = string.lower(code)
@@ -287,6 +310,21 @@ function M.NormalizeLangGroup(code)
 	if low:sub(1, 2) == "en" then return "en" end
 	if low:sub(1, 2) == "es" then return "es" end
 	return low
+end
+
+function M.LanguagesMatch(codeA, codeB, strictChinese)
+	if type(codeA) ~= "string" or type(codeB) ~= "string" or codeA == "" or codeB == "" then
+		return false
+	end
+	local lowA = string.lower(codeA)
+	local lowB = string.lower(codeB)
+	if lowA == lowB then
+		return true
+	end
+	if strictChinese and lowA:sub(1, 2) == "zh" and lowB:sub(1, 2) == "zh" then
+		return false
+	end
+	return M.NormalizeLangGroup(lowA) == M.NormalizeLangGroup(lowB)
 end
 
 M.Providers = {

@@ -1052,6 +1052,551 @@ local UI_STRINGS = {
 	},
 }
 
+-- ============================================================================
+-- Strings adicionais (Seleção de Mods & Idiomas Ignorados) para todos os 10 idiomas
+-- ============================================================================
+local FILTER_UI_STRINGS = {
+	["en"] = {
+		opt_scope_help = "'Active Mods Only' or 'All Installed Mods' translate mods except ignored ones. 'Selected Mods Only' translates only mods picked in Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Selected Mods Only (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Ignore Mods Already in Language",
+		opt_ignore_lang_help = "Skip mods already in the game's language or a chosen language. Press Ctrl+Shift+T to ignore multiple languages at once.",
+		opt_choice_ignore_auto = "Auto (Saved in Panel)",
+		opt_choice_ignore_game = "Game Language",
+		opt_choice_ignore_none = "Target Language Only",
+
+		status_all_skipped_fmt = "No mods to translate (%d skipped by filters)",
+		hud_all_skipped_title = "All Mods Skipped by Filters",
+		hud_all_skipped_detail_fmt = "%d mods ignored by your mod/language filters. Press Ctrl+Shift+T to adjust.",
+
+		menu_8_mods_fmt = "8. [MODS] Choose Mods & Progress (%s)",
+		menu_9_ignore_langs_fmt = "9. [IGNORE LANGS] Skip Mods in Language: %s",
+		menu_10_hud_fmt = "10. [HUD] Corner Progress Banner: %s",
+		menu_11_desc_fmt = "11. [MOD DESCRIPTIONS] Translate Descriptions in MODS Menu: %s",
+		menu_12_retranslate = "12. [RE-TRANSLATE] Rescan / Clear Language Cache",
+		dlg_status_filters_fmt = "\nMods Filter: %s\nIgnored Languages: %s",
+
+		dlg_mods_picker_title = "Choose Mods to Translate (Click a mod to toggle)",
+		mods_picker_mode_fmt = "[MODE] Translation Scope: %s (Click to change)",
+		mods_picker_enable_all = "[+] Enable All Listed Mods",
+		mods_picker_pick_manual = "[-] Uncheck All (Choose Manually)",
+		mods_picker_show_inactive_fmt = "[LIST] Show Inactive Installed Mods: %s",
+		mods_picker_view_report = "[i] View Detailed Progress Report",
+		mods_picker_back = "0. Back (Apply changes)",
+		dlg_mods_scope_title = "Choose Mod Translation Mode",
+		dlg_force_mod_title = "Force-Translate Ignored Mod?",
+		dlg_force_mod_confirm_fmt = "Mod '%s' is skipped by language rules (%s).\n\nDo you want to force-translate this mod anyway?",
+
+		mod_status_user_ignored = "Ignored by user",
+		mod_status_not_selected = "Not selected",
+		mod_status_target_lang_fmt = "Already in target lang (%s)",
+		mod_status_game_lang_fmt = "Ignored: Game lang (%s)",
+		mod_status_ignored_lang_fmt = "Ignored lang (%s)",
+		mod_status_official_tag = "official",
+		mod_status_forced_fmt = "Forced: %s",
+
+		mods_summary_active = "Active Mods",
+		mods_summary_active_ignored_fmt = "Active (%d ignored)",
+		mods_summary_all = "All Installed",
+		mods_summary_all_ignored_fmt = "All (%d ignored)",
+		mods_summary_selected_fmt = "Manual: %d selected",
+
+		dlg_ignore_langs_title = "Ignore Mods Already in Language (Click to toggle)",
+		ignore_game_lang_item_fmt = "[%s] Game Language (%s)",
+		ignore_target_lang_item_fmt = "[%s] Target Language (%s)",
+		ignore_clear_all = "[-] Reset to Target Language Only",
+		ignore_summary_target_only = "Target Only",
+		ignore_summary_none = "None",
+		ignore_summary_game_fmt = "Game (%s)",
+	},
+	["pt"] = {
+		opt_scope_help = "'Apenas Mods Ativos' ou 'Todos os Mods Instalados' traduz todos exceto os ignorados. 'Apenas Mods Selecionados' traduz só os marcados em Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Apenas Mods Selecionados (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Ignorar Mods Já no Idioma",
+		opt_ignore_lang_help = "Ignora mods que já estejam no idioma do jogo ou em um idioma escolhido. Pressione Ctrl+Shift+T para ignorar vários idiomas ao mesmo tempo.",
+		opt_choice_ignore_auto = "Auto (Salvo no Painel)",
+		opt_choice_ignore_game = "Idioma do Jogo",
+		opt_choice_ignore_none = "Apenas Idioma Destino",
+
+		status_all_skipped_fmt = "Nenhum mod pendente (%d ignorados pelos filtros)",
+		hud_all_skipped_title = "Todos os Mods Ignorados pelos Filtros",
+		hud_all_skipped_detail_fmt = "%d mods ignorados pelos filtros de mods/idiomas. Pressione Ctrl+Shift+T para ajustar.",
+
+		menu_8_mods_fmt = "8. [MODS] Escolher Mods & Progresso (%s)",
+		menu_9_ignore_langs_fmt = "9. [IGNORAR IDIOMAS] Ignorar Mods no Idioma: %s",
+		menu_10_hud_fmt = "10. [HUD] Indicador no Canto da Tela: %s",
+		menu_11_desc_fmt = "11. [DESCRIÇÕES] Traduzir Descrições no Menu MODS: %s",
+		menu_12_retranslate = "12. [RE-TRADUZIR] Re-verificar / Limpar Cache do Idioma",
+		dlg_status_filters_fmt = "\nFiltro de Mods: %s\nIdiomas Ignorados: %s",
+
+		dlg_mods_picker_title = "Escolher Mods para Traduzir (Clique para alternar)",
+		mods_picker_mode_fmt = "[MODO] Escopo: %s (Clique para mudar)",
+		mods_picker_enable_all = "[+] Ativar Todos os Mods Listados",
+		mods_picker_pick_manual = "[-] Desmarcar Todos (Escolher Manualmente)",
+		mods_picker_show_inactive_fmt = "[LISTA] Mostrar Mods Inativos Instalados: %s",
+		mods_picker_view_report = "[i] Ver Relatório Detalhado de Progresso",
+		mods_picker_back = "0. Voltar (Aplicar alterações)",
+		dlg_mods_scope_title = "Escolha o Modo de Seleção de Mods",
+		dlg_force_mod_title = "Forçar Tradução de Mod Ignorado?",
+		dlg_force_mod_confirm_fmt = "O mod '%s' está ignorado pelas regras de idioma (%s).\n\nDeseja forçar a tradução deste mod mesmo assim?",
+
+		mod_status_user_ignored = "Ignorado pelo usuário",
+		mod_status_not_selected = "Não selecionado",
+		mod_status_target_lang_fmt = "Já no idioma destino (%s)",
+		mod_status_game_lang_fmt = "Ignorado: Idioma do jogo (%s)",
+		mod_status_ignored_lang_fmt = "Idioma ignorado (%s)",
+		mod_status_official_tag = "oficial",
+		mod_status_forced_fmt = "Forçado: %s",
+
+		mods_summary_active = "Mods Ativos",
+		mods_summary_active_ignored_fmt = "Ativos (%d ignorados)",
+		mods_summary_all = "Todos Instalados",
+		mods_summary_all_ignored_fmt = "Todos (%d ignorados)",
+		mods_summary_selected_fmt = "Manual: %d selecionados",
+
+		dlg_ignore_langs_title = "Ignorar Mods Já no Idioma (Clique para alternar)",
+		ignore_game_lang_item_fmt = "[%s] Idioma do Jogo (%s)",
+		ignore_target_lang_item_fmt = "[%s] Idioma Destino (%s)",
+		ignore_clear_all = "[-] Restaurar para Apenas Idioma Destino",
+		ignore_summary_target_only = "Apenas Destino",
+		ignore_summary_none = "Nenhum",
+		ignore_summary_game_fmt = "Jogo (%s)",
+	},
+	["es"] = {
+		opt_scope_help = "'Solo Mods Activos' o 'Todos' traduce todos salvo los ignorados. 'Solo Mods Seleccionados' traduce solo los elegidos en Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Solo Mods Seleccionados (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Ignorar Mods Ya en Idioma",
+		opt_ignore_lang_help = "Omite mods que ya estén en el idioma del juego o en un idioma elegido. Pulsa Ctrl+Shift+T para ignorar varios idiomas.",
+		opt_choice_ignore_auto = "Auto (Guardado en Panel)",
+		opt_choice_ignore_game = "Idioma del Juego",
+		opt_choice_ignore_none = "Solo Idioma Destino",
+
+		status_all_skipped_fmt = "Sin mods por traducir (%d omitidos por filtros)",
+		hud_all_skipped_title = "Mods Omitidos por Filtros",
+		hud_all_skipped_detail_fmt = "%d mods ignorados por tus filtros de mods/idiomas. Pulsa Ctrl+Shift+T para ajustar.",
+
+		menu_8_mods_fmt = "8. [MODS] Elegir Mods y Progreso (%s)",
+		menu_9_ignore_langs_fmt = "9. [IGNORAR IDIOMAS] Omitir Mods en Idioma: %s",
+		menu_10_hud_fmt = "10. [HUD] Indicador en Pantalla: %s",
+		menu_11_desc_fmt = "11. [DESCRIPCIONES] Traducir Descripciones en Menú MODS: %s",
+		menu_12_retranslate = "12. [RE-TRADUCIR] Re-escanear / Limpiar Caché del Idioma",
+		dlg_status_filters_fmt = "\nFiltro de Mods: %s\nIdiomas Ignorados: %s",
+
+		dlg_mods_picker_title = "Elegir Mods para Traducir (Clic para alternar)",
+		mods_picker_mode_fmt = "[MODO] Alcance: %s (Clic para cambiar)",
+		mods_picker_enable_all = "[+] Activar Todos los Mods Listados",
+		mods_picker_pick_manual = "[-] Desmarcar Todos (Elegir Manualmente)",
+		mods_picker_show_inactive_fmt = "[LISTA] Mostrar Mods Inactivos Instalados: %s",
+		mods_picker_view_report = "[i] Ver Informe Detallado de Progreso",
+		mods_picker_back = "0. Volver (Aplicar cambios)",
+		dlg_mods_scope_title = "Elegir Modo de Selección de Mods",
+		dlg_force_mod_title = "¿Forzar Traducción del Mod?",
+		dlg_force_mod_confirm_fmt = "El mod '%s' está omitido por reglas de idioma (%s).\n\n¿Deseas forzar su traducción igualmente?",
+
+		mod_status_user_ignored = "Ignorado por usuario",
+		mod_status_not_selected = "No seleccionado",
+		mod_status_target_lang_fmt = "Ya en idioma destino (%s)",
+		mod_status_game_lang_fmt = "Ignorado: Idioma del juego (%s)",
+		mod_status_ignored_lang_fmt = "Idioma ignorado (%s)",
+		mod_status_official_tag = "oficial",
+		mod_status_forced_fmt = "Forzado: %s",
+
+		mods_summary_active = "Mods Activos",
+		mods_summary_active_ignored_fmt = "Activos (%d ignorados)",
+		mods_summary_all = "Todos Instalados",
+		mods_summary_all_ignored_fmt = "Todos (%d ignorados)",
+		mods_summary_selected_fmt = "Manual: %d seleccionados",
+
+		dlg_ignore_langs_title = "Ignorar Mods Ya en Idioma (Clic para alternar)",
+		ignore_game_lang_item_fmt = "[%s] Idioma del Juego (%s)",
+		ignore_target_lang_item_fmt = "[%s] Idioma Destino (%s)",
+		ignore_clear_all = "[-] Restablecer a Solo Idioma Destino",
+		ignore_summary_target_only = "Solo Destino",
+		ignore_summary_none = "Ninguno",
+		ignore_summary_game_fmt = "Juego (%s)",
+	},
+	["fr"] = {
+		opt_scope_help = "'Mods Actifs' ou 'Tous' traduit tout sauf les mods ignorés. 'Mods Sélectionnés' traduit uniquement ceux choisis dans Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Mods Sélectionnés Uniquement (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Ignorer les Mods Déjà dans la Langue",
+		opt_ignore_lang_help = "Ignore les mods déjà dans la langue du jeu ou dans une langue choisie. Appuyez sur Ctrl+Shift+T pour en ignorer plusieurs.",
+		opt_choice_ignore_auto = "Auto (Enregistré dans le Panneau)",
+		opt_choice_ignore_game = "Langue du Jeu",
+		opt_choice_ignore_none = "Langue Cible Uniquement",
+
+		status_all_skipped_fmt = "Aucun mod à traduire (%d ignorés par les filtres)",
+		hud_all_skipped_title = "Mods Ignorés par les Filtres",
+		hud_all_skipped_detail_fmt = "%d mods ignorés par vos filtres de mods/langues. Appuyez sur Ctrl+Shift+T.",
+
+		menu_8_mods_fmt = "8. [MODS] Choisir les Mods & Progression (%s)",
+		menu_9_ignore_langs_fmt = "9. [IGNORER LANGUES] Ignorer les Mods en : %s",
+		menu_10_hud_fmt = "10. [HUD] Indicateur à l'Écran : %s",
+		menu_11_desc_fmt = "11. [DESCRIPTIONS] Traduire les Descriptions dans MODS : %s",
+		menu_12_retranslate = "12. [RE-TRADUIRE] Réanalyser / Vider le Cache de la Langue",
+		dlg_status_filters_fmt = "\nFiltre de Mods : %s\nLangues Ignorées : %s",
+
+		dlg_mods_picker_title = "Choisir les Mods à Traduire (Cliquez pour basculer)",
+		mods_picker_mode_fmt = "[MODE] Portée : %s (Cliquer pour changer)",
+		mods_picker_enable_all = "[+] Activer Tous les Mods Listés",
+		mods_picker_pick_manual = "[-] Tout Décocher (Choix Manuel)",
+		mods_picker_show_inactive_fmt = "[LISTE] Afficher les Mods Inactifs : %s",
+		mods_picker_view_report = "[i] Voir le Rapport Détaillé",
+		mods_picker_back = "0. Retour (Appliquer)",
+		dlg_mods_scope_title = "Choisir le Mode de Sélection des Mods",
+		dlg_force_mod_title = "Forcer la Traduction du Mod ?",
+		dlg_force_mod_confirm_fmt = "Le mod '%s' est ignoré par les règles de langue (%s).\n\nVoulez-vous quand même forcer sa traduction ?",
+
+		mod_status_user_ignored = "Ignoré par l'utilisateur",
+		mod_status_not_selected = "Non sélectionné",
+		mod_status_target_lang_fmt = "Déjà en langue cible (%s)",
+		mod_status_game_lang_fmt = "Ignoré : Langue du jeu (%s)",
+		mod_status_ignored_lang_fmt = "Langue ignorée (%s)",
+		mod_status_official_tag = "officiel",
+		mod_status_forced_fmt = "Forcé : %s",
+
+		mods_summary_active = "Mods Actifs",
+		mods_summary_active_ignored_fmt = "Actifs (%d ignorés)",
+		mods_summary_all = "Tous Installés",
+		mods_summary_all_ignored_fmt = "Tous (%d ignorés)",
+		mods_summary_selected_fmt = "Manuel : %d sélectionnés",
+
+		dlg_ignore_langs_title = "Ignorer les Mods Déjà dans la Langue (Cliquez)",
+		ignore_game_lang_item_fmt = "[%s] Langue du Jeu (%s)",
+		ignore_target_lang_item_fmt = "[%s] Langue Cible (%s)",
+		ignore_clear_all = "[-] Réinitialiser à Langue Cible Uniquement",
+		ignore_summary_target_only = "Cible Uniquement",
+		ignore_summary_none = "Aucune",
+		ignore_summary_game_fmt = "Jeu (%s)",
+	},
+	["de"] = {
+		opt_scope_help = "'Nur aktive Mods' oder 'Alle' übersetzt alle außer ignorierten. 'Nur ausgewählte Mods' übersetzt nur in Ctrl+Shift+T gewählte Mods.",
+		opt_choice_scope_selected = "Nur ausgewählte Mods (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Mods in Sprache ignorieren",
+		opt_ignore_lang_help = "Überspringt Mods, die bereits in der Spielsprache oder einer gewählten Sprache sind. Ctrl+Shift+T unterstützt mehrere Sprachen.",
+		opt_choice_ignore_auto = "Auto (Im Panel gespeichert)",
+		opt_choice_ignore_game = "Spielsprache",
+		opt_choice_ignore_none = "Nur Zielsprache",
+
+		status_all_skipped_fmt = "Keine Mods zu übersetzen (%d durch Filter übersprungen)",
+		hud_all_skipped_title = "Mods durch Filter übersprungen",
+		hud_all_skipped_detail_fmt = "%d Mods durch Mod-/Sprachfilter ignoriert. Drücke Ctrl+Shift+T zum Anpassen.",
+
+		menu_8_mods_fmt = "8. [MODS] Mods auswählen & Fortschritt (%s)",
+		menu_9_ignore_langs_fmt = "9. [SPRACHEN IGNORIEREN] Ignorierte Sprachen: %s",
+		menu_10_hud_fmt = "10. [HUD] Fortschrittsanzeige oben rechts: %s",
+		menu_11_desc_fmt = "11. [BESCHREIBUNGEN] Mod-Beschreibungen im MODS-Menü: %s",
+		menu_12_retranslate = "12. [NEU ÜBERSETZEN] Neu scannen / Sprach-Cache leeren",
+		dlg_status_filters_fmt = "\nMod-Filter: %s\nIgnorierte Sprachen: %s",
+
+		dlg_mods_picker_title = "Mods zum Übersetzen wählen (Klick zum Umschalten)",
+		mods_picker_mode_fmt = "[MODUS] Bereich: %s (Klick zum Ändern)",
+		mods_picker_enable_all = "[+] Alle gelisteten Mods aktivieren",
+		mods_picker_pick_manual = "[-] Alle abwählen (Manuelle Auswahl)",
+		mods_picker_show_inactive_fmt = "[LISTE] Inaktive installierte Mods zeigen: %s",
+		mods_picker_view_report = "[i] Detaillierten Fortschrittsbericht anzeigen",
+		mods_picker_back = "0. Zurück (Änderungen anwenden)",
+		dlg_mods_scope_title = "Mod-Auswahlmodus wählen",
+		dlg_force_mod_title = "Übersetzung erzwingen?",
+		dlg_force_mod_confirm_fmt = "Mod '%s' wird durch Sprachregeln übersprungen (%s).\n\nÜbersetzung trotzdem erzwingen?",
+
+		mod_status_user_ignored = "Vom Benutzer ignoriert",
+		mod_status_not_selected = "Nicht ausgewählt",
+		mod_status_target_lang_fmt = "Bereits in Zielsprache (%s)",
+		mod_status_game_lang_fmt = "Ignoriert: Spielsprache (%s)",
+		mod_status_ignored_lang_fmt = "Ignorierte Sprache (%s)",
+		mod_status_official_tag = "offiziell",
+		mod_status_forced_fmt = "Erzwungen: %s",
+
+		mods_summary_active = "Aktive Mods",
+		mods_summary_active_ignored_fmt = "Aktiv (%d ignoriert)",
+		mods_summary_all = "Alle installiert",
+		mods_summary_all_ignored_fmt = "Alle (%d ignoriert)",
+		mods_summary_selected_fmt = "Manuell: %d gewählt",
+
+		dlg_ignore_langs_title = "Mods in Sprache ignorieren (Klick zum Umschalten)",
+		ignore_game_lang_item_fmt = "[%s] Spielsprache (%s)",
+		ignore_target_lang_item_fmt = "[%s] Zielsprache (%s)",
+		ignore_clear_all = "[-] Zurücksetzen auf Nur Zielsprache",
+		ignore_summary_target_only = "Nur Zielsprache",
+		ignore_summary_none = "Keine",
+		ignore_summary_game_fmt = "Spiel (%s)",
+	},
+	["ru"] = {
+		opt_scope_help = "«Только активные» или «Все» переводят моды кроме исключённых. «Только выбранные» переводит только отмеченные в Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Только выбранные моды (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Игнорировать моды на языке",
+		opt_ignore_lang_help = "Пропускает моды, уже переведённые на язык игры или выбранный язык. Через Ctrl+Shift+T можно выбрать несколько языков.",
+		opt_choice_ignore_auto = "Авто (Из панели)",
+		opt_choice_ignore_game = "Язык игры",
+		opt_choice_ignore_none = "Только целевой язык",
+
+		status_all_skipped_fmt = "Нет модов для перевода (%d пропущено фильтрами)",
+		hud_all_skipped_title = "Моды пропущены фильтрами",
+		hud_all_skipped_detail_fmt = "%d модов пропущено фильтрами модов/языков. Нажмите Ctrl+Shift+T для настройки.",
+
+		menu_8_mods_fmt = "8. [МОДЫ] Выбор модов и прогресс (%s)",
+		menu_9_ignore_langs_fmt = "9. [ИГНОР ЯЗЫКОВ] Пропускать моды на языке: %s",
+		menu_10_hud_fmt = "10. [HUD] Индикатор в углу экрана: %s",
+		menu_11_desc_fmt = "11. [ОПИСАНИЯ] Переводить описания в меню МОДЫ: %s",
+		menu_12_retranslate = "12. [ПЕРЕПЕРЕВОД] Пересканировать / Очистить кэш языка",
+		dlg_status_filters_fmt = "\nФильтр модов: %s\nИгнорируемые языки: %s",
+
+		dlg_mods_picker_title = "Выберите моды для перевода (Нажмите для переключения)",
+		mods_picker_mode_fmt = "[РЕЖИМ] Область: %s (Нажмите для смены)",
+		mods_picker_enable_all = "[+] Включить все моды в списке",
+		mods_picker_pick_manual = "[-] Снять все отметки (Выбрать вручную)",
+		mods_picker_show_inactive_fmt = "[СПИСОК] Показывать неактивные моды: %s",
+		mods_picker_view_report = "[i] Подробный отчёт о прогрессе",
+		mods_picker_back = "0. Назад (Применить изменения)",
+		dlg_mods_scope_title = "Режим выбора модов",
+		dlg_force_mod_title = "Принудительно перевести мод?",
+		dlg_force_mod_confirm_fmt = "Мод «%s» пропущен правилами языка (%s).\n\nВсё равно принудительно перевести этот мод?",
+
+		mod_status_user_ignored = "Игнорируется игроком",
+		mod_status_not_selected = "Не выбран",
+		mod_status_target_lang_fmt = "Уже на целевом языке (%s)",
+		mod_status_game_lang_fmt = "Пропущен: Язык игры (%s)",
+		mod_status_ignored_lang_fmt = "Игнорируемый язык (%s)",
+		mod_status_official_tag = "официальный",
+		mod_status_forced_fmt = "Принудительно: %s",
+
+		mods_summary_active = "Активные моды",
+		mods_summary_active_ignored_fmt = "Активные (%d игнор.)",
+		mods_summary_all = "Все установленные",
+		mods_summary_all_ignored_fmt = "Все (%d игнор.)",
+		mods_summary_selected_fmt = "Вручную: %d выбрано",
+
+		dlg_ignore_langs_title = "Игнорировать моды на языке (Нажмите для переключения)",
+		ignore_game_lang_item_fmt = "[%s] Язык игры (%s)",
+		ignore_target_lang_item_fmt = "[%s] Целевой язык (%s)",
+		ignore_clear_all = "[-] Сбросить (Только целевой язык)",
+		ignore_summary_target_only = "Только целевой",
+		ignore_summary_none = "Нет",
+		ignore_summary_game_fmt = "Игра (%s)",
+	},
+	["pl"] = {
+		opt_scope_help = "'Tylko aktywne' lub 'Wszystkie' tłumaczy mody oprócz zignorowanych. 'Tylko wybrane mody' tłumaczy tylko wybrane w Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Tylko wybrane mody (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Ignoruj mody już w języku",
+		opt_ignore_lang_help = "Pomija mody już w języku gry lub wybranym języku. Ctrl+Shift+T pozwala ignorować wiele języków naraz.",
+		opt_choice_ignore_auto = "Auto (Zapisany w panelu)",
+		opt_choice_ignore_game = "Język gry",
+		opt_choice_ignore_none = "Tylko język docelowy",
+
+		status_all_skipped_fmt = "Brak modów do tłumaczenia (%d pominiętych przez filtry)",
+		hud_all_skipped_title = "Mody pominięte przez filtry",
+		hud_all_skipped_detail_fmt = "%d modów zignorowanych przez filtry. Naciśnij Ctrl+Shift+T, aby zmienić.",
+
+		menu_8_mods_fmt = "8. [MODY] Wybierz mody i postęp (%s)",
+		menu_9_ignore_langs_fmt = "9. [IGNORUJ JĘZYKI] Pomiń mody w języku: %s",
+		menu_10_hud_fmt = "10. [HUD] Wskaźnik w rogu ekranu: %s",
+		menu_11_desc_fmt = "11. [OPISY] Tłumacz opisy w menu MODS: %s",
+		menu_12_retranslate = "12. [PRZETŁUMACZ PONOWNIE] Skanuj / Wyczyść pamięć języka",
+		dlg_status_filters_fmt = "\nFiltr modów: %s\nIgnorowane języki: %s",
+
+		dlg_mods_picker_title = "Wybierz mody do tłumaczenia (Kliknij, aby przełączyć)",
+		mods_picker_mode_fmt = "[TRYB] Zakres: %s (Kliknij, aby zmienić)",
+		mods_picker_enable_all = "[+] Włącz wszystkie mody z listy",
+		mods_picker_pick_manual = "[-] Odznacz wszystkie (Wybór ręczny)",
+		mods_picker_show_inactive_fmt = "[LISTA] Pokaż nieaktywne mody: %s",
+		mods_picker_view_report = "[i] Zobacz szczegółowy raport postępu",
+		mods_picker_back = "0. Wróć (Zastosuj zmiany)",
+		dlg_mods_scope_title = "Wybierz tryb wyboru modów",
+		dlg_force_mod_title = "Wymusić tłumaczenie moda?",
+		dlg_force_mod_confirm_fmt = "Mod '%s' jest pomijany przez filtr języka (%s).\n\nCzy mimo to wymusić jego tłumaczenie?",
+
+		mod_status_user_ignored = "Ignorowany przez gracza",
+		mod_status_not_selected = "Nie wybrany",
+		mod_status_target_lang_fmt = "Już w języku docelowym (%s)",
+		mod_status_game_lang_fmt = "Pominięty: Język gry (%s)",
+		mod_status_ignored_lang_fmt = "Ignorowany język (%s)",
+		mod_status_official_tag = "oficjalny",
+		mod_status_forced_fmt = "Wymuszony: %s",
+
+		mods_summary_active = "Aktywne mody",
+		mods_summary_active_ignored_fmt = "Aktywne (%d zignor.)",
+		mods_summary_all = "Wszystkie",
+		mods_summary_all_ignored_fmt = "Wszystkie (%d zignor.)",
+		mods_summary_selected_fmt = "Ręcznie: %d wybr.",
+
+		dlg_ignore_langs_title = "Ignoruj mody w języku (Kliknij, aby przełączyć)",
+		ignore_game_lang_item_fmt = "[%s] Język gry (%s)",
+		ignore_target_lang_item_fmt = "[%s] Język docelowy (%s)",
+		ignore_clear_all = "[-] Przywróć tylko język docelowy",
+		ignore_summary_target_only = "Tylko docelowy",
+		ignore_summary_none = "Brak",
+		ignore_summary_game_fmt = "Gra (%s)",
+	},
+	["id"] = {
+		opt_scope_help = "'Hanya Mod Aktif' atau 'Semua' menerjemahkan mod kecuali yang diabaikan. 'Hanya Mod Terpilih' hanya menerjemahkan pilihan di Ctrl+Shift+T.",
+		opt_choice_scope_selected = "Hanya Mod Terpilih (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "Abaikan Mod dalam Bahasa",
+		opt_ignore_lang_help = "Lewati mod yang sudah dalam bahasa game atau bahasa pilihan. Tekan Ctrl+Shift+T untuk mengabaikan beberapa bahasa sekaligus.",
+		opt_choice_ignore_auto = "Otomatis (Tersimpan di Panel)",
+		opt_choice_ignore_game = "Bahasa Game",
+		opt_choice_ignore_none = "Hanya Bahasa Tujuan",
+
+		status_all_skipped_fmt = "Tidak ada mod untuk diterjemahkan (%d dilewati filter)",
+		hud_all_skipped_title = "Semua Mod Dilewati Filter",
+		hud_all_skipped_detail_fmt = "%d mod diabaikan oleh filter mod/bahasa Anda. Tekan Ctrl+Shift+T untuk mengatur.",
+
+		menu_8_mods_fmt = "8. [MOD] Pilih Mod & Progres (%s)",
+		menu_9_ignore_langs_fmt = "9. [ABAIKAN BAHASA] Lewati Mod Berbahasa: %s",
+		menu_10_hud_fmt = "10. [HUD] Indikator Sudut Layar: %s",
+		menu_11_desc_fmt = "11. [DESKRIPSI] Terjemahkan Deskripsi di Menu MODS: %s",
+		menu_12_retranslate = "12. [TERJEMAH ULANG] Pindai Ulang / Hapus Cache Bahasa",
+		dlg_status_filters_fmt = "\nFilter Mod: %s\nBahasa Diabaikan: %s",
+
+		dlg_mods_picker_title = "Pilih Mod untuk Diterjemahkan (Klik untuk ubah)",
+		mods_picker_mode_fmt = "[MODE] Cakupan: %s (Klik untuk ganti)",
+		mods_picker_enable_all = "[+] Aktifkan Semua Mod di Daftar",
+		mods_picker_pick_manual = "[-] Hapus Semua Centang (Pilih Manual)",
+		mods_picker_show_inactive_fmt = "[DAFTAR] Tampilkan Mod Nonaktif Terpasang: %s",
+		mods_picker_view_report = "[i] Lihat Laporan Progres Lengkap",
+		mods_picker_back = "0. Kembali (Terapkan perubahan)",
+		dlg_mods_scope_title = "Pilih Mode Seleksi Mod",
+		dlg_force_mod_title = "Paksa Terjemahkan Mod?",
+		dlg_force_mod_confirm_fmt = "Mod '%s' dilewati oleh aturan bahasa (%s).\n\nTetap paksa terjemahkan mod ini?",
+
+		mod_status_user_ignored = "Diabaikan pengguna",
+		mod_status_not_selected = "Tidak dipilih",
+		mod_status_target_lang_fmt = "Sudah dalam bahasa tujuan (%s)",
+		mod_status_game_lang_fmt = "Diabaikan: Bahasa game (%s)",
+		mod_status_ignored_lang_fmt = "Bahasa diabaikan (%s)",
+		mod_status_official_tag = "resmi",
+		mod_status_forced_fmt = "Dipaksa: %s",
+
+		mods_summary_active = "Mod Aktif",
+		mods_summary_active_ignored_fmt = "Aktif (%d diabaikan)",
+		mods_summary_all = "Semua Terpasang",
+		mods_summary_all_ignored_fmt = "Semua (%d diabaikan)",
+		mods_summary_selected_fmt = "Manual: %d dipilih",
+
+		dlg_ignore_langs_title = "Abaikan Mod dalam Bahasa (Klik untuk ubah)",
+		ignore_game_lang_item_fmt = "[%s] Bahasa Game (%s)",
+		ignore_target_lang_item_fmt = "[%s] Bahasa Tujuan (%s)",
+		ignore_clear_all = "[-] Reset ke Bahasa Tujuan Saja",
+		ignore_summary_target_only = "Hanya Tujuan",
+		ignore_summary_none = "Tidak ada",
+		ignore_summary_game_fmt = "Game (%s)",
+	},
+	["zh-CN"] = {
+		opt_scope_help = "“仅已启用模组”或“所有已安装模组”将翻译未被忽略的模组；“仅手动选择的模组”仅翻译在 Ctrl+Shift+T 中勾选的模组。",
+		opt_choice_scope_selected = "仅手动选择的模组 (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "忽略已有语言的模组",
+		opt_ignore_lang_help = "跳过已是游戏语言或指定语言的模组。按 Ctrl+Shift+T 可同时忽略多种语言。",
+		opt_choice_ignore_auto = "自动（使用面板设置）",
+		opt_choice_ignore_game = "游戏语言",
+		opt_choice_ignore_none = "仅目标语言",
+
+		status_all_skipped_fmt = "无待翻译模组（%d 个被筛选器跳过）",
+		hud_all_skipped_title = "所有模组均被筛选跳过",
+		hud_all_skipped_detail_fmt = "已按模组/语言筛选跳过 %d 个模组。按 Ctrl+Shift+T 调整。",
+
+		menu_8_mods_fmt = "8. [选择模组] 选择要翻译的模组与进度（%s）",
+		menu_9_ignore_langs_fmt = "9. [忽略语言] 跳过指定语言的模组：%s",
+		menu_10_hud_fmt = "10. [HUD 提示] 右上角进度指示器：%s",
+		menu_11_desc_fmt = "11. [模组描述] 翻译 MODS 菜单中的模组描述：%s",
+		menu_12_retranslate = "12. [重新翻译] 重新扫描 / 清空当前语言缓存",
+		dlg_status_filters_fmt = "\n模组筛选：%s\n忽略语言：%s",
+
+		dlg_mods_picker_title = "选择要翻译的模组（点击切换）",
+		mods_picker_mode_fmt = "[模式] 范围：%s（点击切换）",
+		mods_picker_enable_all = "[+] 启用列表中的全部模组",
+		mods_picker_pick_manual = "[-] 取消全选（手动勾选）",
+		mods_picker_show_inactive_fmt = "[列表] 显示未启用的已安装模组：%s",
+		mods_picker_view_report = "[i] 查看详细翻译进度报告",
+		mods_picker_back = "0. 返回（应用更改）",
+		dlg_mods_scope_title = "选择模组翻译模式",
+		dlg_force_mod_title = "强制翻译已忽略的模组？",
+		dlg_force_mod_confirm_fmt = "模组“%s”已被语言规则跳过（%s）。\n\n是否仍要强制翻译该模组？",
+
+		mod_status_user_ignored = "用户已忽略",
+		mod_status_not_selected = "未勾选",
+		mod_status_target_lang_fmt = "已为目标语言 (%s)",
+		mod_status_game_lang_fmt = "已忽略：游戏语言 (%s)",
+		mod_status_ignored_lang_fmt = "已忽略语言 (%s)",
+		mod_status_official_tag = "官方",
+		mod_status_forced_fmt = "强制：%s",
+
+		mods_summary_active = "已启用模组",
+		mods_summary_active_ignored_fmt = "已启用（忽略 %d 个）",
+		mods_summary_all = "全部已安装",
+		mods_summary_all_ignored_fmt = "全部（忽略 %d 个）",
+		mods_summary_selected_fmt = "手动：已选 %d 个",
+
+		dlg_ignore_langs_title = "忽略已有语言的模组（点击切换）",
+		ignore_game_lang_item_fmt = "[%s] 游戏语言 (%s)",
+		ignore_target_lang_item_fmt = "[%s] 目标语言 (%s)",
+		ignore_clear_all = "[-] 重置为仅跳过目标语言",
+		ignore_summary_target_only = "仅目标语言",
+		ignore_summary_none = "无",
+		ignore_summary_game_fmt = "游戏 (%s)",
+	},
+	["zh-TW"] = {
+		opt_scope_help = "「僅已啟用模組」或「所有已安裝模組」會翻譯未被忽略的模組；「僅手動選擇的模組」僅翻譯在 Ctrl+Shift+T 中勾選的模組。",
+		opt_choice_scope_selected = "僅手動選擇的模組 (Ctrl+Shift+T)",
+		opt_ignore_lang_name = "忽略已有語言的模組",
+		opt_ignore_lang_help = "略過已是遊戲語言或指定語言的模組。按 Ctrl+Shift+T 可同時忽略多種語言。",
+		opt_choice_ignore_auto = "自動（使用面板設定）",
+		opt_choice_ignore_game = "遊戲語言",
+		opt_choice_ignore_none = "僅目標語言",
+
+		status_all_skipped_fmt = "無待翻譯模組（%d 個已由篩選器略過）",
+		hud_all_skipped_title = "所有模組皆被篩選略過",
+		hud_all_skipped_detail_fmt = "已依模組/語言篩選略過 %d 個模組。按 Ctrl+Shift+T 調整。",
+
+		menu_8_mods_fmt = "8. [選擇模組] 選擇要翻譯的模組與進度（%s）",
+		menu_9_ignore_langs_fmt = "9. [忽略語言] 略過指定語言的模組：%s",
+		menu_10_hud_fmt = "10. [HUD 提示] 右上角進度指示器：%s",
+		menu_11_desc_fmt = "11. [模組描述] 翻譯 MODS 選單中的模組描述：%s",
+		menu_12_retranslate = "12. [重新翻譯] 重新掃描 / 清除目前語言快取",
+		dlg_status_filters_fmt = "\n模組篩選：%s\n忽略語言：%s",
+
+		dlg_mods_picker_title = "選擇要翻譯的模組（點擊切換）",
+		mods_picker_mode_fmt = "[模式] 範圍：%s（點擊切換）",
+		mods_picker_enable_all = "[+] 啟用清單中的全部模組",
+		mods_picker_pick_manual = "[-] 取消全選（手動勾選）",
+		mods_picker_show_inactive_fmt = "[清單] 顯示未啟用的已安裝模組：%s",
+		mods_picker_view_report = "[i] 查看詳細翻譯進度報告",
+		mods_picker_back = "0. 返回（套用變更）",
+		dlg_mods_scope_title = "選擇模組翻譯模式",
+		dlg_force_mod_title = "強制翻譯已忽略的模組？",
+		dlg_force_mod_confirm_fmt = "模組「%s」已被語言規則略過（%s）。\n\n是否仍要強制翻譯此模組？",
+
+		mod_status_user_ignored = "使用者已忽略",
+		mod_status_not_selected = "未勾選",
+		mod_status_target_lang_fmt = "已為目標語言 (%s)",
+		mod_status_game_lang_fmt = "已忽略：遊戲語言 (%s)",
+		mod_status_ignored_lang_fmt = "已忽略語言 (%s)",
+		mod_status_official_tag = "官方",
+		mod_status_forced_fmt = "強制：%s",
+
+		mods_summary_active = "已啟用模組",
+		mods_summary_active_ignored_fmt = "已啟用（忽略 %d 個）",
+		mods_summary_all = "全部已安裝",
+		mods_summary_all_ignored_fmt = "全部（忽略 %d 個）",
+		mods_summary_selected_fmt = "手動：已選 %d 個",
+
+		dlg_ignore_langs_title = "忽略已有語言的模組（點擊切換）",
+		ignore_game_lang_item_fmt = "[%s] 遊戲語言 (%s)",
+		ignore_target_lang_item_fmt = "[%s] 目標語言 (%s)",
+		ignore_clear_all = "[-] 重設為僅略過目標語言",
+		ignore_summary_target_only = "僅目標語言",
+		ignore_summary_none = "無",
+		ignore_summary_game_fmt = "遊戲 (%s)",
+	},
+}
+
+for langCode, extraPack in pairs(FILTER_UI_STRINGS) do
+	local dstPack = UI_STRINGS[langCode]
+	if type(dstPack) == "table" then
+		for k, v in pairs(extraPack) do
+			dstPack[k] = v
+		end
+	end
+end
+
 -- Idiomas adicionais da comunidade mapeiam para o pacote mais próximo ou inglês
 UI_STRINGS["uk"] = UI_STRINGS["ru"]
 
@@ -1115,15 +1660,36 @@ function M.IsAutoModelPreset(val)
 		or val == "Auto (Saved in Panel)")
 end
 
+function M.IsAutoIgnoreLang(val)
+	return (not val or val == "" or val == "auto"
+		or val == "Auto (Salvo no Painel)"
+		or val == "Auto (Saved in Panel)")
+end
+
 function M.IsAllModsScope(val)
 	return (val == "all"
 		or val == "Todos os Mods Instalados"
 		or val == "All Installed Mods")
 end
 
+function M.IsSelectedModsScope(val)
+	return (val == "selected"
+		or val == "Apenas Mods Selecionados (Ctrl+Shift+T)"
+		or val == "Selected Mods Only (Ctrl+Shift+T)")
+end
+
+function M.NormalizeScanScope(val)
+	if M.IsAllModsScope(val) then return "all" end
+	if M.IsSelectedModsScope(val) then return "selected" end
+	return "active"
+end
+
 function M.FormatScopeSetting(val)
-	if M.IsAllModsScope(val) then
+	local norm = M.NormalizeScanScope(val)
+	if norm == "all" then
 		return M.Tr("opt_choice_scope_all")
+	elseif norm == "selected" then
+		return M.Tr("opt_choice_scope_selected")
 	end
 	return M.Tr("opt_choice_scope_active")
 end
@@ -1140,6 +1706,7 @@ function M.LocalizePropMeta(prop)
 		AiProvider = { "opt_prov_name", "opt_prov_help" },
 		AiModelPreset = { "opt_model_name", "opt_model_help" },
 		ScanScope = { "opt_scope_name", "opt_scope_help" },
+		IgnoreModLanguage = { "opt_ignore_lang_name", "opt_ignore_lang_help" },
 		TranslateModDescriptions = { "opt_desc_name", "opt_desc_help" },
 		AutoTuneQuota = { "opt_quota_name", "opt_quota_help" },
 		ShowHudBanner = { "opt_hud_name", "opt_hud_help" },
@@ -1152,8 +1719,11 @@ function M.LocalizePropMeta(prop)
 	prop.help = untranslated(M.Tr(k[2]))
 	if type(prop.items) == "table" then
 		local choiceLabelOverrides = {
-			active = M.Tr("opt_choice_scope_active"),
-			all    = M.Tr("opt_choice_scope_all"),
+			active   = M.Tr("opt_choice_scope_active"),
+			all      = M.Tr("opt_choice_scope_all"),
+			selected = M.Tr("opt_choice_scope_selected"),
+			game     = M.Tr("opt_choice_ignore_game"),
+			none     = M.Tr("opt_choice_ignore_none"),
 		}
 		for _, choiceEntry in ipairs(prop.items) do
 			if type(choiceEntry) == "table" then
@@ -1162,6 +1732,8 @@ function M.LocalizePropMeta(prop)
 						choiceEntry.text = untranslated(M.Tr("opt_choice_auto_lang"))
 					elseif prop.id == "AiModelPreset" then
 						choiceEntry.text = untranslated(M.Tr("opt_choice_auto_model"))
+					elseif prop.id == "IgnoreModLanguage" then
+						choiceEntry.text = untranslated(M.Tr("opt_choice_ignore_auto"))
 					end
 				elseif choiceLabelOverrides[choiceEntry.value] then
 					choiceEntry.text = untranslated(choiceLabelOverrides[choiceEntry.value])
@@ -1225,7 +1797,12 @@ function M.InstallOptionsHook()
 						return meta
 					end
 
-					-- 2. Para todos os outros mods, consulta ActiveIdMap e ActiveTextCache
+					-- Respeita seleção manual de mods e idiomas ignorados pelo usuário
+					if modId and M.IsModAllowedForTranslation and not M.IsModAllowedForTranslation(modId) then
+						return meta
+					end
+
+					-- 2. Para todos os outros mods permitidos, consulta ActiveIdMap e ActiveTextCache
 					local idMap = M.ActiveIdMap
 					local textCache = M.ActiveTextCache
 
@@ -1310,42 +1887,62 @@ function M.ApplyModUiLocalization()
 			myDef.last_changes = M.Tr("mod_changes")
 		end
 
-		-- Atualiza entrada visual no Gerenciador de Mods do jogo caso esteja aberto
-		local modsUi = rawget(_ENV, "g_ModsUIContextObj")
-		if type(modsUi) == "table" and type(modsUi.mod_ui_entries) == "table" then
-			local uiEntry = modsUi.mod_ui_entries[myId]
-			if type(uiEntry) == "table" then
-				uiEntry.DisplayName = M.Tr("mod_title")
-			end
-
-			-- Se a tradução de descrições dos mods estiver habilitada, atualiza as descrições dos mods traduzidos na UI
-			local s = M.LoadSettings()
-			if s.translateModDescriptions ~= false and type(M.TranslatedModDescriptions) == "table" then
-				local parseHtml = rawget(_ENV, "ParseDescriptionAsHTML")
-				for modId, transDesc in pairs(M.TranslatedModDescriptions) do
-					if type(transDesc) == "string" and transDesc ~= "" then
-						local entry = modsUi.mod_ui_entries[modId]
-						if type(entry) == "table" and parseHtml then
-							entry.LongDescription = parseHtml(transDesc)
-						end
-						if type(modsUi.mod_defs) == "table" and modsUi.mod_defs[modId] then
-							local targetDef = modsUi.mod_defs[modId]
-							if type(targetDef) == "table" then
-								local isTargetPacked = type(targetDef.IsPacked) == "function" and targetDef:IsPacked()
-								if isTargetPacked then
-									targetDef.description = transDesc
-								end
-							end
-						end
-					end
-				end
-			end
-		end
-
 		-- Opções do mod: localizadas via hook de classe em ModOptionsObject (ver M.InstallOptionsHook)
 		M.InstallOptionsHook()
 		if type(myDef.options) == "table" then
 			M.LocalizeOptionsObject(myDef.options)
+		end
+	end
+
+	-- Atualiza entrada visual no Gerenciador de Mods do jogo caso esteja aberto
+	local modsUi = rawget(_ENV, "g_ModsUIContextObj")
+	if type(modsUi) == "table" and type(modsUi.mod_ui_entries) == "table" then
+		local uiEntry = modsUi.mod_ui_entries[myId]
+		if type(uiEntry) == "table" then
+			uiEntry.DisplayName = M.Tr("mod_title")
+		end
+
+		-- Atualiza ou restaura descrições dos mods no Gerenciador de Mods conforme filtros ativos
+		local s = M.LoadSettings and M.LoadSettings() or {}
+		local enableDesc = (s.translateModDescriptions ~= false)
+		local parseHtml = rawget(_ENV, "ParseDescriptionAsHTML")
+		local transMap = type(M.TranslatedModDescriptions) == "table" and M.TranslatedModDescriptions or {}
+
+		for modId, entry in pairs(modsUi.mod_ui_entries) do
+			if modId ~= myId and modId ~= "JA3TradutorIA" and type(entry) == "table" then
+				local allowed = (not M.IsModAllowedForTranslation) or M.IsModAllowedForTranslation(modId, s)
+				local transDesc = enableDesc and allowed and transMap[modId] or nil
+				local targetDef = type(modsUi.mod_defs) == "table" and modsUi.mod_defs[modId] or nil
+
+				if type(transDesc) == "string" and transDesc ~= "" then
+					if rawget(entry, "__ja3tr_orig_LongDescription") == nil and entry.LongDescription ~= nil then
+						rawset(entry, "__ja3tr_orig_LongDescription", entry.LongDescription)
+					end
+					if parseHtml then
+						entry.LongDescription = parseHtml(transDesc)
+					end
+					if type(targetDef) == "table" then
+						local isTargetPacked = type(targetDef.IsPacked) == "function" and targetDef:IsPacked()
+						if isTargetPacked then
+							if rawget(targetDef, "__ja3tr_orig_description") == nil and type(targetDef.description) == "string" then
+								rawset(targetDef, "__ja3tr_orig_description", targetDef.description)
+							end
+							targetDef.description = transDesc
+						end
+					end
+				else
+					local origLong = rawget(entry, "__ja3tr_orig_LongDescription")
+					if origLong ~= nil then
+						entry.LongDescription = origLong
+					end
+					if type(targetDef) == "table" then
+						local origDesc = rawget(targetDef, "__ja3tr_orig_description")
+						if origDesc ~= nil then
+							targetDef.description = origDesc
+						end
+					end
+				end
+			end
 		end
 	end
 
