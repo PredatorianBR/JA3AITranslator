@@ -1,0 +1,39 @@
+[h1]JA3 AI Translator — W pełni Natywny Tłumacz Modów w Tle[/h1]
+
+Chcesz grać w mody ze Steam Workshop napisane po angielsku, rosyjsku, chińsku lub niemiecku bezproblemowo we własnym języku?
+[b]JA3 AI Translator[/b] automatycznie skanuje aktywne/zainstalowane mody do [b]Jagged Alliance 3[/b], wykrywa oryginalny język każdego moda i tłumaczy wszystkie teksty przy użyciu AI [b]w tle bezpośrednio w grze[/b] — [b]bez żadnych zewnętrznych programów `.exe`![/b]
+
+[hr][/hr]
+
+[h2]Główne Funkcje[/h2]
+[list]
+[*][b]100% Natywne Tłumaczenie w Tle:[/b] Graj normalnie, podczas gdy teksty modów są tłumaczone w tle i na żywo trafiają do pamięci gry.
+[*][b]Interfejs Dopasowany do Języka Gry:[/b] Wszystkie menu, opcje modów, wskaźniki postępu na HUD i okna dialogowe automatycznie dopasowują się do aktywnego języka Jagged Alliance 3 (Polski, Angielski, Portugalski brazylijski, Hiszpański, Francuski, Niemiecki, Rosyjski, Indonezyjski, Chiński uproszczony i tradycyjny).
+[*][b]Filtry Wyboru Modów i Ignorowanych Języków:[/b] Tłumacz tylko wybrane ręcznie mody i pomijaj te, które są już w Twoim języku lub wybranym języku do ignorowania.
+[*][b]Trwała Lokalna Pamięć Podręczna (Natychmiastowe Przywracanie):[/b] Każde przetłumaczone zdanie jest zapisywane na dysku (`AppData\Roaming\Jagged Alliance 3\JA3TradutorIA`) i przywracane w mniej niż 1 sekundę przy uruchomieniu gry — bez ponownego czekania i kosztów.
+[*][b]Automatyczna Kalibracja Limitów API (Free vs Paid):[/b] Automatycznie wykrywa klucz [i]Free Tier[/i] lub [i]Paid Tier[/i] i dostosowuje rozmiar paczek, opóźnienia oraz ponawianie przy błędach HTTP 429.
+[*][b]Pełna Ochrona Tagów i Zmiennych Haemimont:[/b] Zachowuje w nienaruszonym stanie wszystkie tagi taktyczne, zmienne, ikony i formatowanie (`<MercName>`, `<color ...>`, `<image ...>`, `[b]`, `%d`, `%s`).
+[*][b]Obsługa Wielu Dostawców AI (Chmura i Offline):[/b]
+  • [b]Google Gemini[/b] (obsługuje darmowe klucze Google AI Studio — `gemini-2.5-flash` / `gemini-2.5-flash-lite`)
+  • [b]OpenAI[/b] (`gpt-4.1-mini`, `gpt-4o-mini` itd.)
+  • [b]OpenRouter[/b] / [b]Groq[/b] / [b]DeepSeek[/b]
+  • [b]Ollama[/b] lub [b]LM Studio[/b] (100% lokalnie i offline na Twojej karcie GPU, bez klucza API i limitów!)
+[/list]
+
+[hr][/hr]
+
+[h2]Szybka Konfiguracja (30 Sekund)[/h2]
+[olist]
+[*]Subskrybuj i [b]włącz JA3 AI Translator[/b] w Menedżerze Modów Jagged Alliance 3.
+[*]Naciśnij [b]Ctrl + Shift + T[/b] w dowolnym momencie w grze (lub kliknij przycisk [b]TŁUMACZ AI[/b] w Menedżerze Modów albo Menu Pauzy).
+[*]Wybierz [b]Dostawcę AI[/b], wklej swój [b]Klucz API[/b] (np. darmowy klucz Google AI Studio lub Ollama / LM Studio do pracy lokalnej) i wybierz [b]Język Docelowy[/b] (domyślnie [i]Auto - Język gry[/i]).
+[*]Gotowe! Aktywne mody zostaną przeskanowane, przetłumaczone w tle i automatycznie zapisane.
+[/olist]
+
+[hr][/hr]
+
+[h2]Prywatność i Bezpieczeństwo Zapisów[/h2]
+[list]
+[*][b]100% Prywatności:[/b] Twój klucz API jest przechowywany wyłącznie lokalnie w `AppData\Roaming\Jagged Alliance 3\JA3TradutorIA` i wysyłany tylko bezpośrednio do wybranego dostawcy AI.
+[*][b]100% Bezpieczne dla Zapisów Gry:[/b] Tłumaczy wpisy `TranslationTable` czysto w pamięci w czasie działania — można włączać i wyłączać w dowolnym momencie kampanii!
+[/list]

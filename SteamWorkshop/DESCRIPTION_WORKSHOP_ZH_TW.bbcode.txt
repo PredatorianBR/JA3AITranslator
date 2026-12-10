@@ -1,0 +1,39 @@
+[h1]JA3 AI Translator — 100% 原生遊戲內背景 AI 模組翻譯器[/h1]
+
+想用自己的語言流暢遊玩英文、俄文、德文或其他語言的 Steam 工作坊模組嗎？
+[b]JA3 AI Translator[/b] 會自動掃描你已安裝／已啟用的 [b]Jagged Alliance 3[/b] 模組，辨識每個模組的原始語言，並透過 AI [b]直接在遊戲內背景[/b]翻譯所有模組文字 — [b]完全不需要任何外部 `.exe` 程式！[/b]
+
+[hr][/hr]
+
+[h2]核心功能[/h2]
+[list]
+[*][b]100% 原生背景翻譯：[/b]正常遊玩的同時在背景翻譯模組文字並即時寫入遊戲記憶體。
+[*][b]介面自動符合遊戲語言：[/b]選單、模組選項、HUD 進度提示與視窗都會即時匹配目前《鐵血聯盟 3》的語言（繁體中文、簡體中文、英語、巴西葡萄牙語、西班牙語、法語、德語、俄語、波蘭語、印尼語）。
+[*][b]依模組篩選與忽略語言過濾：[/b]可選擇只翻譯手動勾選的模組，並自動略過已符合目標語言或指定忽略語言的模組。
+[*][b]本機永久快取（瞬間還原）：[/b]每筆譯文都會儲存至磁碟（`AppData\Roaming\Jagged Alliance 3\JA3TradutorIA`），每次開啟遊戲於 1 秒內還原 — 絕不重複等待或耗費額度。
+[*][b]免費／付費 API 配額自動校準：[/b]自動偵測你的 API 金鑰為 [i]Free Tier[/i] 或 [i]Paid Tier[/i]，自動調整批次大小、請求間隔與 HTTP 429 重試機制。
+[*][b]完整保護 Haemimont 標籤與變數：[/b]安全保留所有戰術標籤、變數、圖示與格式（`<MercName>`、`<color ...>`、`<image ...>`、`[b]`、`%d`、`%s`）。
+[*][b]支援多種雲端與本機離線 AI：[/b]
+  • [b]Google Gemini[/b]（支援 Google AI Studio 免費金鑰 — `gemini-2.5-flash` / `gemini-2.5-flash-lite`）
+  • [b]OpenAI[/b]（`gpt-4.1-mini`、`gpt-4o-mini` 等）
+  • [b]OpenRouter[/b] / [b]Groq[/b] / [b]DeepSeek[/b]
+  • [b]Ollama[/b] 或 [b]LM Studio[/b]（100% 本機 GPU 離線執行，無需 API 金鑰且無速率限制！）
+[/list]
+
+[hr][/hr]
+
+[h2]快速設定（30 秒）[/h2]
+[olist]
+[*]訂閱並在《鐵血聯盟 3》模組管理員中[b]啟用 JA3 AI Translator[/b]。
+[*]在遊戲中隨時按 [b]Ctrl + Shift + T[/b]（或在模組管理員／暫停選單點擊 [b]AI 翻譯器[/b] 按鈕）。
+[*]選擇你的 [b]AI 供應商[/b]，貼上 [b]API 金鑰[/b]（例如免費的 Google AI Studio Gemini 金鑰，或選擇 Ollama / LM Studio 進行本機離線翻譯），並選擇[b]目標語言[/b]（預設[i]自動 - 遊戲語言[/i]）。
+[*]完成！已啟用的模組將自動掃描、在背景翻譯並儲存。
+[/olist]
+
+[hr][/hr]
+
+[h2]隱私與存檔安全[/h2]
+[list]
+[*][b]100% 隱私保護：[/b]你的 API 金鑰只會儲存在本機 `AppData\Roaming\Jagged Alliance 3\JA3TradutorIA` 資料夾，並僅直接傳送給你選擇的 AI 供應商。
+[*][b]100% 不影響存檔：[/b]僅於執行期間在記憶體中安全套用 `TranslationTable` 譯文 — 戰役進行中隨時可啟用或停用！
+[/list]

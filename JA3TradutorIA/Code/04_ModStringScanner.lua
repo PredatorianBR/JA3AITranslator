@@ -175,7 +175,46 @@ function M.ScanLuaSourceForTs(src, outEntries)
 	end
 end
 
--- Extrai opções PlaceObj('ModItemOption...', { ... }) de items.lua caso o mod não esteja carregado na RAM
+local function extract_plain_text(val)
+	if type(val) == "string" then
+		return val
+	end
+	if type(val) == "table" then
+		local t1 = rawget(val, 1)
+		local t2 = rawget(val, 2)
+		if type(t1) == "number" and type(t2) == "string" then
+			return t2
+		elseif type(t1) == "string" then
+			return t1
+		end
+	end
+	return nil
+end
+
+local function parse_option_text_at(src, pos)
+	local cur = skip_ws_and_comments(src, pos)
+	local b = src:byte(cur)
+	if b == 34 or b == 39 or b == 91 then
+		return parse_lua_string_at(src, cur)
+	end
+	local uEnd = src:match("^Untranslated%s*[%(%{]()", cur)
+	if uEnd then
+		cur = skip_ws_and_comments(src, uEnd)
+		return parse_lua_string_at(src, cur)
+	end
+	local tEnd = src:match("^T%s*[%(%{]()", cur)
+	if tEnd then
+		cur = skip_ws_and_comments(src, tEnd)
+		local _, afterComma = src:match("^(%d+)%s*,()", cur)
+		if afterComma then
+			cur = skip_ws_and_comments(src, afterComma)
+		end
+		return parse_lua_string_at(src, cur)
+	end
+	return nil, cur
+end
+
+-- Extrai opções PlaceObj('ModItemOption...', { ... }) de arquivos .lua caso o mod não esteja carregado na RAM
 function M.ScanItemsLuaForModOptions(modId, src, outEntries)
 	if type(src) ~= "string" or not src:find("ModItemOption", 1, true) then return end
 	local pos = 1
@@ -204,11 +243,16 @@ function M.ScanItemsLuaForModOptions(modId, src, outEntries)
 
 		local block = src:sub(pEnd, i - 1)
 		local optName = block:match("['\"]name['\"]%s*,%s*['\"]([^'\"]+)['\"]")
+			or block:match("%f[%w_]name%s*=%s*['\"]([^'\"]+)['\"]")
 		if optName and optName ~= "" then
+			local hasDisplayName = false
 			for _, field in ipairs({ "DisplayName", "Help" }) do
 				local _, fEnd = block:find("['\"]" .. field .. "['\"]%s*,%s*")
+				if not fEnd then
+					_, fEnd = block:find("%f[%w_]" .. field .. "%s*=%s*")
+				end
 				if fEnd then
-					local val = parse_lua_string_at(block, fEnd + 1)
+					local val = parse_option_text_at(block, fEnd + 1)
 					if val and M.IsTranslatableText(val) then
 						local key = "opt|" .. modId .. "|" .. optName .. "|" .. field
 						if not outEntries[key] then
@@ -218,12 +262,29 @@ function M.ScanItemsLuaForModOptions(modId, src, outEntries)
 								sourceText = val,
 							}
 						end
+						if field == "DisplayName" then
+							hasDisplayName = true
+						end
 					end
 				end
 			end
 
+			if not hasDisplayName and M.IsTranslatableText(optName) then
+				local key = "opt|" .. modId .. "|" .. optName .. "|DisplayName"
+				if not outEntries[key] then
+					outEntries[key] = {
+						key = key,
+						numId = nil,
+						sourceText = optName,
+					}
+				end
+			end
+
 			-- Escaneia itens em ChoiceList (para ModItemOptionChoice)
-			local cStart, cEnd = block:find("['\"]ChoiceList['\"]%s*,%s*%{")
+			local _, cEnd = block:find("['\"]ChoiceList['\"]%s*,%s*%{")
+			if not cEnd then
+				_, cEnd = block:find("%f[%w_]ChoiceList%s*=%s*%{")
+			end
 			if cEnd then
 				local cDepth = 1
 				local cPos = cEnd + 1
@@ -274,9 +335,14 @@ local function walk_loaded_mod_items(modDef, outEntries)
 		local optName = rawget(item, "name") or item.name
 		if type(optName) ~= "string" or optName == "" then return end
 
+		local hasDisplayName = false
 		for _, field in ipairs({ "DisplayName", "Help" }) do
 			local orig = rawget(item, "__ja3tr_orig_" .. field)
-			local val = (type(orig) == "string" and orig) or rawget(item, field) or item[field]
+			local rawVal = (orig ~= nil) and orig or rawget(item, field)
+			if rawVal == nil then
+				rawVal = item[field]
+			end
+			local val = extract_plain_text(rawVal)
 			if type(val) == "string" and M.IsTranslatableText(val) then
 				local key = "opt|" .. modDef.id .. "|" .. optName .. "|" .. field
 				if not outEntries[key] then
@@ -286,12 +352,31 @@ local function walk_loaded_mod_items(modDef, outEntries)
 						sourceText = val,
 					}
 				end
+				if field == "DisplayName" then
+					hasDisplayName = true
+				end
+			end
+		end
+
+		if not hasDisplayName and M.IsTranslatableText(optName) then
+			local key = "opt|" .. modDef.id .. "|" .. optName .. "|DisplayName"
+			if not outEntries[key] then
+				outEntries[key] = {
+					key = key,
+					numId = nil,
+					sourceText = optName,
+				}
 			end
 		end
 
 		local choices = rawget(item, "ChoiceList") or item.ChoiceList
 		if type(choices) == "table" then
-			for _, choiceStr in ipairs(choices) do
+			for _, choiceEntry in ipairs(choices) do
+				local choiceStr = extract_plain_text(choiceEntry)
+				if not choiceStr and type(choiceEntry) == "table" then
+					choiceStr = extract_plain_text(rawget(choiceEntry, "text") or choiceEntry.text)
+						or extract_plain_text(rawget(choiceEntry, "value") or choiceEntry.value)
+				end
 				if type(choiceStr) == "string" and M.IsTranslatableText(choiceStr) then
 					local key = "opt|" .. modDef.id .. "|" .. optName .. "|Choice|" .. choiceStr
 					if not outEntries[key] then
@@ -564,9 +649,7 @@ function M.ScanSingleMod(modDef, targetLangMeta, settings)
 					local fErr, src = M.AsyncFileToString(filePath)
 					if not fErr and type(src) == "string" and #src > 0 then
 						M.ScanLuaSourceForTs(src, entries)
-						if lowName:find("items%.lua$") then
-							M.ScanItemsLuaForModOptions(modDef.id, src, entries)
-						end
+						M.ScanItemsLuaForModOptions(modDef.id, src, entries)
 					end
 				end
 				-- Cede 1 tick a cada 12 arquivos para manter 60 FPS lisos no jogo

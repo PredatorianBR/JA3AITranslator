@@ -1757,6 +1757,22 @@ function M.LocalizeOptionsObject(optObj)
 	end
 end
 
+local function extract_t_string(val)
+	if type(val) == "string" then
+		return val
+	end
+	if type(val) == "table" then
+		local t1 = rawget(val, 1)
+		local t2 = rawget(val, 2)
+		if type(t1) == "number" and type(t2) == "string" then
+			return t2
+		elseif type(t1) == "string" then
+			return t1
+		end
+	end
+	return nil
+end
+
 -- Hook de classe: o menu Opções -> Mods chama option:GetOptionMeta() de cada ModItemOption do jogo.
 -- Envolvemos esse método (e os das subclasses) para traduzir tanto as opções do próprio JA3TradutorIA
 -- quanto as opções de QUALQUER outro mod instalado/ativo usando nosso banco de traduções.
@@ -1807,7 +1823,10 @@ function M.InstallOptionsHook()
 					local textCache = M.ActiveTextCache
 
 					-- Tradução do DisplayName (meta.name)
-					local rawDisp = type(self) == "table" and (rawget(self, "__ja3tr_orig_DisplayName") or rawget(self, "DisplayName"))
+					local rawDisp = type(self) == "table" and (extract_t_string(rawget(self, "__ja3tr_orig_DisplayName")) or extract_t_string(rawget(self, "DisplayName")))
+					if not rawDisp or rawDisp == "" then
+						rawDisp = extract_t_string(meta.name)
+					end
 					if not rawDisp or rawDisp == "" then
 						rawDisp = optName
 					end
@@ -1824,7 +1843,10 @@ function M.InstallOptionsHook()
 					end
 
 					-- Tradução do Help / Tooltip (meta.help)
-					local rawHelp = type(self) == "table" and (rawget(self, "__ja3tr_orig_Help") or rawget(self, "Help"))
+					local rawHelp = type(self) == "table" and (extract_t_string(rawget(self, "__ja3tr_orig_Help")) or extract_t_string(rawget(self, "Help")))
+					if not rawHelp or rawHelp == "" then
+						rawHelp = extract_t_string(meta.help)
+					end
 					local helpTrans = nil
 					if modId and optName and idMap then
 						helpTrans = idMap["opt|" .. modId .. "|" .. optName .. "|Help"]
@@ -1837,21 +1859,55 @@ function M.InstallOptionsHook()
 					end
 
 					-- Tradução dos itens em listas de escolha (ModItemOptionChoice)
-					if type(meta.items) == "table" then
-						for _, choiceItem in ipairs(meta.items) do
+					local function localize_choice_list(items)
+						if type(items) ~= "table" then return items end
+						for i, choiceItem in ipairs(items) do
 							if type(choiceItem) == "table" then
 								local cVal = tostring(choiceItem.value or "")
+								local cText = extract_t_string(choiceItem.text)
 								local cTrans = nil
 								if modId and optName and idMap then
-									cTrans = idMap["opt|" .. modId .. "|" .. optName .. "|Choice|" .. cVal]
+									if cVal ~= "" then
+										cTrans = idMap["opt|" .. modId .. "|" .. optName .. "|Choice|" .. cVal]
+									end
+									if not cTrans and cText and cText ~= "" then
+										cTrans = idMap["opt|" .. modId .. "|" .. optName .. "|Choice|" .. cText]
+									end
 								end
-								if not cTrans and textCache and cVal ~= "" then
-									cTrans = textCache[cVal]
+								if not cTrans and textCache then
+									if cText and cText ~= "" then
+										cTrans = textCache[cText]
+									end
+									if not cTrans and cVal ~= "" then
+										cTrans = textCache[cVal]
+									end
 								end
 								if type(cTrans) == "string" and cTrans ~= "" then
 									choiceItem.text = untranslated(cTrans)
 								end
+							elseif type(choiceItem) == "string" and choiceItem ~= "" then
+								local cTrans = nil
+								if modId and optName and idMap then
+									cTrans = idMap["opt|" .. modId .. "|" .. optName .. "|Choice|" .. choiceItem]
+								end
+								if not cTrans and textCache then
+									cTrans = textCache[choiceItem]
+								end
+								if type(cTrans) == "string" and cTrans ~= "" then
+									items[i] = { value = choiceItem, text = untranslated(cTrans) }
+								end
 							end
+						end
+						return items
+					end
+
+					if type(meta.items) == "table" then
+						localize_choice_list(meta.items)
+					elseif type(meta.items) == "function" then
+						local origItemsFn = meta.items
+						meta.items = function(...)
+							local res = origItemsFn(...)
+							return localize_choice_list(res)
 						end
 					end
 

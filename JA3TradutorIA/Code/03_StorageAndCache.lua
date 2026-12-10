@@ -733,6 +733,15 @@ local function apply_mod_option_entry(modsDict, key, translatedText)
 		return false
 	end
 
+	-- Para choices, invalida o cache de propriedades do mod para o hook GetOptionMeta reconstruir a lista
+	if choiceVal ~= nil then
+		if type(modDef.options) == "table" and modDef.options.properties ~= nil then
+			modDef.options.properties = nil
+			return true
+		end
+		return false
+	end
+
 	local updated = false
 
 	-- Função auxiliar para aplicar na opção
@@ -740,12 +749,18 @@ local function apply_mod_option_entry(modsDict, key, translatedText)
 		if type(item) ~= "table" or item.name ~= optName then return end
 
 		if field == "DisplayName" or field == "Help" then
-			local origField = "__ja3tr_orig_" .. field
-			if rawget(item, origField) == nil and type(item[field]) == "string" then
-				rawset(item, origField, item[field])
-			end
-			if item[field] ~= translatedText then
-				item[field] = translatedText
+			local curVal = rawget(item, field) or item[field]
+			if type(curVal) == "string" then
+				local origField = "__ja3tr_orig_" .. field
+				if rawget(item, origField) == nil then
+					rawset(item, origField, curVal)
+				end
+				if item[field] ~= translatedText then
+					item[field] = translatedText
+					updated = true
+				end
+			elseif curVal ~= nil then
+				-- T(...) / Untranslated(...): preservado intacto para ser traduzido via hook GetOptionMeta
 				updated = true
 			end
 		end
@@ -968,11 +983,16 @@ function M.ApplySavedTranslationsToMemory(refreshUi)
 		end
 	end
 
-	-- Invalida cache de propriedades de opções de mods ignorados para o hook GetOptionMeta refletir imediatamente
+	-- Garante que subclasses tardias de ModItemOption estejam com o hook GetOptionMeta ativo
+	if M.InstallOptionsHook then
+		pcall(M.InstallOptionsHook)
+	end
+
+	-- Invalida cache de propriedades de opções dos mods para o hook GetOptionMeta refletir traduções ou reversões imediatamente
 	if type(modsDict) == "table" then
 		for modId, modDef in pairs(modsDict) do
 			if type(modDef) == "table" and type(modDef.options) == "table" then
-				if not M.IsModAllowedForTranslation(modId, s, targetMeta) then
+				if (appliedCount > 0 or changedAny) or not M.IsModAllowedForTranslation(modId, s, targetMeta) then
 					modDef.options.properties = nil
 				end
 			end

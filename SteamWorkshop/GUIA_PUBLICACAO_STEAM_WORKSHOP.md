@@ -37,4 +37,15 @@ O pacote do mod em [`../JA3TradutorIA/`](../JA3TradutorIA) (já sincronizado em 
    - Clique em **Upload to Steam** na barra superior e confirme em **OK**.
 6. Aguarde a confirmação **`Mod JA3 AI Translator / Tradutor IA was successfully uploaded!`**.
 7. **Importante (após o 1º upload):** Pressione **`Ctrl + S`** no Mod Editor para gravar o `steam_id` gerado no `metadata.lua` (assim futuras atualizações atualizarão o mesmo item na Steam Workshop).
-8. Na página do item na Steam Workshop, cole opcionalmente [`DESCRIPTION_WORKSHOP_EN.bbcode.txt`](./DESCRIPTION_WORKSHOP_EN.bbcode.txt) (aba **English**) e [`DESCRICAO_WORKSHOP_PTBR.bbcode.txt`](./DESCRICAO_WORKSHOP_PTBR.bbcode.txt) (aba **Português - Brasil**) e defina a visibilidade como **Público**.
+8. Na página do item na Steam Workshop, cole as descrições BBCode por idioma nas respectivas abas da Steam:
+   - **English:** [`DESCRIPTION_WORKSHOP_EN.bbcode.txt`](./DESCRIPTION_WORKSHOP_EN.bbcode.txt)
+   - **Português (Brasil):** [`DESCRICAO_WORKSHOP_PTBR.bbcode.txt`](./DESCRICAO_WORKSHOP_PTBR.bbcode.txt)
+   - **Español:** [`DESCRIPTION_WORKSHOP_ES.bbcode.txt`](./DESCRIPTION_WORKSHOP_ES.bbcode.txt)
+   - **Français:** [`DESCRIPTION_WORKSHOP_FR.bbcode.txt`](./DESCRIPTION_WORKSHOP_FR.bbcode.txt)
+   - **Deutsch:** [`DESCRIPTION_WORKSHOP_DE.bbcode.txt`](./DESCRIPTION_WORKSHOP_DE.bbcode.txt)
+   - **Русский (Russian):** [`DESCRIPTION_WORKSHOP_RU.bbcode.txt`](./DESCRIPTION_WORKSHOP_RU.bbcode.txt)
+   - **Polski:** [`DESCRIPTION_WORKSHOP_PL.bbcode.txt`](./DESCRIPTION_WORKSHOP_PL.bbcode.txt)
+   - **Bahasa Indonesia:** [`DESCRIPTION_WORKSHOP_ID.bbcode.txt`](./DESCRIPTION_WORKSHOP_ID.bbcode.txt)
+   - **简体中文 (Simplified Chinese):** [`DESCRIPTION_WORKSHOP_ZH_CN.bbcode.txt`](./DESCRIPTION_WORKSHOP_ZH_CN.bbcode.txt)
+   - **繁體中文 (Traditional Chinese):** [`DESCRIPTION_WORKSHOP_ZH_TW.bbcode.txt`](./DESCRIPTION_WORKSHOP_ZH_TW.bbcode.txt)
+   Defina a visibilidade como **Público**.
