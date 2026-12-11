@@ -682,6 +682,9 @@ function M.OpenControlMenu()
 			local tierSummary = M.FormatTierSummary(s)
 			local modsSummary = M.FormatModsFilterSummary(s)
 			local ignoreLangsSummary = M.FormatIgnoredLanguagesSummary(s)
+			local verStr = (M.GetVersionDisplay and M.GetVersionDisplay()) or tostring(M.Version or "2.02-009")
+			local modSource = (M.GetModSourceDisplay and M.GetModSourceDisplay()) or ""
+			local verWithSource = (modSource ~= "") and (verStr .. " (" .. modSource .. ")") or verStr
 
 			local runActionLabel
 			if M.IsTranslating then
@@ -690,7 +693,7 @@ function M.OpenControlMenu()
 				runActionLabel = M.Tr("menu_1_start")
 			end
 
-			local statusLabel = M.Tr("menu_2_status_fmt", liveStatus, M.TextCacheCount)
+			local statusLabel = M.Tr("menu_2_status_ver_fmt", verStr, liveStatus, M.TextCacheCount)
 			local keyLabel = M.Tr("menu_3_key_fmt", mask_api_key(apiKey))
 			local provLabel = M.Tr("menu_4_prov_fmt", provMeta.name)
 			local modelLabel = M.Tr("menu_5_model_fmt", model)
@@ -739,7 +742,7 @@ function M.OpenControlMenu()
 			local picked = waitList(
 				desktop,
 				choices,
-				M.Tr("panel_title_fmt", M.Version),
+				M.Tr("panel_title_fmt", verStr),
 				choices[1],
 				14,
 				false,
@@ -760,7 +763,7 @@ function M.OpenControlMenu()
 					or M.Tr("dlg_status_glossary_off")
 				show_info_box(
 					M.Tr("dlg_status_title"),
-					M.Tr(
+					M.Tr("dlg_status_version_fmt", verWithSource) .. M.Tr(
 						"dlg_status_body_fmt",
 						liveStatus,
 						provMeta.name,

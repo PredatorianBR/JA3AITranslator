@@ -1610,6 +1610,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Enabled (%d terms)",
 		dlg_status_glossary_on_fmt = "\nManual Terms Glossary: Enabled (%d terms from %d mods)",
 		dlg_status_glossary_off = "\nManual Terms Glossary: Disabled",
+		menu_2_status_ver_fmt = "2. [STATUS] v%s | %s | Cache: %d texts",
+		dlg_status_version_fmt = "Mod Version: v%s\n",
 	},
 	["pt"] = {
 		mod_desc = "Traduz os mods do seu Jagged Alliance 3 automaticamente enquanto você joga — direto dentro do jogo, usando IA (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama ou LM Studio), sem precisar baixar nem abrir programas por fora.\n\n• Escolha exatamente quais mods traduzir ou pule automaticamente mods que já estejam no seu idioma.\n• Termos Compartilhados Entre Mods (ativado por padrão): reaproveita termos traduzidos manualmente em outros mods para manter nomes e expressões coerentes no jogo todo.\n• Salva tudo no seu PC e carrega na hora da próxima vez, sem alterar seus saves nem os arquivos dos outros mods.\n• Funciona muito bem com chave gratuita do Google Gemini ou IA local no seu PC, ajustando o ritmo sozinho para não bater no limite.\n• Menu rápido a qualquer hora: aperte Ctrl + Shift + T (ou clique em 'TRADUTOR IA' no Gerenciador de Mods ou no Menu de Pausa).",
@@ -1623,6 +1625,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Ativado (%d termos)",
 		dlg_status_glossary_on_fmt = "\nGlossário de Termos Manuais: Ativado (%d termos de %d mods)",
 		dlg_status_glossary_off = "\nGlossário de Termos Manuais: Desativado",
+		menu_2_status_ver_fmt = "2. [STATUS] v%s | %s | Cache: %d textos",
+		dlg_status_version_fmt = "Versão do Mod: v%s\n",
 	},
 	["es"] = {
 		mod_desc = "Traduce tus mods de Jagged Alliance 3 automáticamente mientras juegas — directamente dentro del juego, usando IA (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama o LM Studio), sin descargar ni abrir programas externos.\n\n• Elige qué mods traducir u omite automáticamente los que ya estén en tu idioma.\n• Términos Compartidos Entre Mods (activado por defecto): reutiliza términos ya traducidos a mano en otros mods para mantener nombres y expresiones coherentes en todo el juego.\n• Guarda todo en tu PC y lo carga al instante la próxima vez, sin tocar tus partidas guardadas ni los archivos originales.\n• Funciona genial con una clave gratuita de Google Gemini o IA local en tu PC, ajustando el ritmo solo para no superar los límites.\n• Menú rápido en cualquier momento: pulsa Ctrl + Shift + T (o haz clic en 'TRADUCTOR IA' en el Gestor de Mods o Menú de Pausa).",
@@ -1636,6 +1640,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Activado (%d términos)",
 		dlg_status_glossary_on_fmt = "\nGlosario de Términos Manuales: Activado (%d términos de %d mods)",
 		dlg_status_glossary_off = "\nGlosario de Términos Manuales: Desactivado",
+		menu_2_status_ver_fmt = "2. [ESTADO] v%s | %s | Caché: %d textos",
+		dlg_status_version_fmt = "Versión del Mod: v%s\n",
 	},
 	["fr"] = {
 		mod_desc = "Traduit automatiquement vos mods Jagged Alliance 3 pendant que vous jouez — directement dans le jeu via l'IA (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama ou LM Studio), sans aucun programme externe à installer.\n\n• Choisissez exactement quels mods traduire ou ignorez automatiquement ceux qui sont déjà dans votre langue.\n• Termes Partagés Entre Mods (activé par défaut) : réutilise les termes déjà traduits à la main dans d'autres mods pour garder des noms et expressions cohérents partout.\n• Sauvegarde tout sur votre PC et le recharge instantanément au prochain lancement, sans jamais toucher à vos sauvegardes.\n• Fonctionne très bien avec une clé gratuite Google Gemini ou une IA locale sur votre PC, en adaptant automatiquement son rythme pour éviter les limites.\n• Menu rapide à tout moment : appuyez sur Ctrl + Shift + T (ou cliquez sur 'TRADUCTEUR IA' dans le Gestionnaire de Mods ou le Menu Pause).",
@@ -1649,6 +1655,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Activé (%d termes)",
 		dlg_status_glossary_on_fmt = "\nGlossaire de Termes Manuels : Activé (%d termes de %d mods)",
 		dlg_status_glossary_off = "\nGlossaire de Termes Manuels : Désactivé",
+		menu_2_status_ver_fmt = "2. [STATUT] v%s | %s | Cache : %d textes",
+		dlg_status_version_fmt = "Version du Mod : v%s\n",
 	},
 	["de"] = {
 		mod_desc = "Übersetzt deine Mods für Jagged Alliance 3 automatisch während du spielst — direkt im Spiel per KI (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama oder LM Studio), ganz ohne zusätzliche Programme.\n\n• Wähle gezielt aus, welche Mods übersetzt werden sollen, oder überspringe Mods, die bereits in deiner Sprache sind.\n• Gemeinsame Begriffe zwischen Mods (standardmäßig aktiv): Übernimmt manuell übersetzte Begriffe aus anderen Mods, damit Namen und Ausdrücke im ganzen Spiel zusammenpassen.\n• Speichert alles auf deinem PC und lädt es beim nächsten Start sofort wieder, ohne deine Spielstände anzufassen.\n• Funktioniert super mit einem kostenlosen Google-Gemini-Schlüssel oder lokaler KI auf deinem PC und passt das Tempo automatisch an.\n• Schnellmenü jederzeit: Drücke Ctrl + Shift + T (oder klicke im Mod-Manager bzw. Pausenmenü auf 'KI-ÜBERSETZER').",
@@ -1662,6 +1670,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Aktiviert (%d Begriffe)",
 		dlg_status_glossary_on_fmt = "\nManuelles Glossar: Aktiviert (%d Begriffe aus %d Mods)",
 		dlg_status_glossary_off = "\nManuelles Glossar: Deaktiviert",
+		menu_2_status_ver_fmt = "2. [STATUS] v%s | %s | Cache: %d Texte",
+		dlg_status_version_fmt = "Mod-Version: v%s\n",
 	},
 	["ru"] = {
 		mod_desc = "Автоматически переводит ваши моды для Jagged Alliance 3 прямо во время игры с помощью ИИ (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama или LM Studio) — ничего скачивать и запускать отдельно не нужно.\n\n• Выбирайте нужные моды или автоматически пропускайте те, что уже на вашем языке.\n• Общие термины между модами (включено по умолчанию): использует термины, переведённые вручную в других модах, чтобы названия и выражения звучали одинаково во всей игре.\n• Сохраняет переводы на вашем ПК и мгновенно загружает их при следующем запуске, не трогая ваши сохранения.\n• Отлично работает с бесплатным ключом Google Gemini или локальным ИИ на вашем ПК, сам подбирая скорость под лимиты.\n• Быстрое меню в любой момент: нажмите Ctrl + Shift + T (или кнопку «ИИ-ПЕРЕВОДЧИК» в менеджере модов или меню паузы).",
@@ -1675,6 +1685,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Включён (%d терм.)",
 		dlg_status_glossary_on_fmt = "\nГлоссарий ручных терминов: Включён (%d терминов из %d модов)",
 		dlg_status_glossary_off = "\nГлоссарий ручных терминов: Выключен",
+		menu_2_status_ver_fmt = "2. [СТАТУС] v%s | %s | Кэш: %d строк",
+		dlg_status_version_fmt = "Версия мода: v%s\n",
 	},
 	["pl"] = {
 		mod_desc = "Automatycznie tłumaczy Twoje mody do Jagged Alliance 3 w trakcie gry — bezpośrednio w grze za pomocą AI (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama lub LM Studio), bez pobierania i uruchamiania dodatkowych programów.\n\n• Wybieraj dokładnie, które mody przetłumaczyć, albo automatycznie pomijaj mody już w Twoim języku.\n• Wspólne terminy między modami (włączone domyślnie): wykorzystuje terminy przetłumaczone ręcznie w innych modach, aby nazwy i pojęcia były spójne w całej grze.\n• Zapisuje wszystko na Twoim komputerze i błyskawicznie wczytuje przy kolejnym uruchomieniu, nie ruszając Twoich zapisów gry.\n• Świetnie działa z darmowym kluczem Google Gemini lub lokalnym AI na Twoim komputerze, samo dopasowując tempo do limitów.\n• Szybkie menu w każdej chwili: naciśnij Ctrl + Shift + T (lub kliknij 'TŁUMACZ AI' w Menedżerze Modów albo w Menu Pauzy).",
@@ -1688,6 +1700,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Włączony (%d terminów)",
 		dlg_status_glossary_on_fmt = "\nSłownik terminów ręcznych: Włączony (%d terminów z %d modów)",
 		dlg_status_glossary_off = "\nSłownik terminów ręcznych: Wyłączony",
+		menu_2_status_ver_fmt = "2. [STATUS] v%s | %s | Pamięć: %d tekstów",
+		dlg_status_version_fmt = "Wersja moda: v%s\n",
 	},
 	["id"] = {
 		mod_desc = "Menerjemahkan mod Jagged Alliance 3 Anda secara otomatis saat bermain — langsung di dalam game menggunakan AI (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek, Ollama, atau LM Studio), tanpa perlu mengunduh atau menjalankan program tambahan.\n\n• Pilih mod mana yang ingin diterjemahkan, atau lewati otomatis mod yang sudah memakai bahasa Anda.\n• Istilah Bersama Antar Mod (aktif secara default): memakai kembali istilah yang sudah diterjemahkan manual di mod lain agar nama dan sebutan tetap konsisten di seluruh game.\n• Menyimpan semua terjemahan di PC Anda dan langsung memulihkannya saat game dibuka lagi, tanpa menyentuh file save Anda.\n• Berjalan lancar dengan kunci gratis Google Gemini atau AI lokal di PC Anda, dan otomatis mengatur kecepatannya agar tidak melewati batas.\n• Menu cepat kapan saja: tekan Ctrl + Shift + T (atau klik 'PENERJEMAH AI' di Pengelola Mod atau Menu Jeda).",
@@ -1701,6 +1715,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "Aktif (%d istilah)",
 		dlg_status_glossary_on_fmt = "\nGlosarium Istilah Manual: Aktif (%d istilah dari %d mod)",
 		dlg_status_glossary_off = "\nGlosarium Istilah Manual: Nonaktif",
+		menu_2_status_ver_fmt = "2. [STATUS] v%s | %s | Cache: %d teks",
+		dlg_status_version_fmt = "Versi Mod: v%s\n",
 	},
 	["zh-CN"] = {
 		mod_desc = "在您游玩《铁血联盟3》的同时自动翻译已安装的模组——直接在游戏内通过 AI（Google Gemini、OpenAI、OpenRouter、Groq、DeepSeek、Ollama 或 LM Studio）完成，无需下载或运行任何额外程序。\n\n• 自由挑选要翻译的模组，或自动跳过已是您当前语言的模组。\n• 模组间共享用词（默认开启）：自动沿用其他模组中已手动翻译好的词条，让全游戏的名称与说法统一自然。\n• 翻译结果保存在您的电脑上，下次打开游戏瞬间生效，绝不修改您的游戏存档。\n• 免费版 Google Gemini 密钥或本地电脑 AI 均能流畅使用，并会自动调整翻译节奏以免超出限制。\n• 随时打开快捷菜单：按 Ctrl + Shift + T（或在模组管理器、暂停菜单点击“AI 模组翻译器”）。",
@@ -1714,6 +1730,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "已开启（%d 个术语）",
 		dlg_status_glossary_on_fmt = "\n手动术语表：已开启（%d 个术语，来自 %d 个模组）",
 		dlg_status_glossary_off = "\n手动术语表：已关闭",
+		menu_2_status_ver_fmt = "2. [状态] v%s | %s | 已缓存：%d 条",
+		dlg_status_version_fmt = "模组版本：v%s\n",
 	},
 	["zh-TW"] = {
 		mod_desc = "在您遊玩《鐵血聯盟3》的同時自動翻譯已安裝的模組——直接在遊戲內透過 AI（Google Gemini、OpenAI、OpenRouter、Groq、DeepSeek、Ollama 或 LM Studio）完成，無需下載或執行任何額外程式。\n\n• 自由挑選要翻譯的模組，或自動略過已是您目前語言的模組。\n• 模組間共用詞彙（預設開啟）：自動沿用其他模組中已手動翻譯好的詞條，讓全遊戲的名稱與說法統一自然。\n• 翻譯結果儲存在您的電腦上，下次開啟遊戲瞬間生效，絕不修改您的遊戲存檔。\n• 免費版 Google Gemini 金鑰或本機電腦 AI 皆可流暢使用，並會自動調整翻譯節奏以免超過限制。\n• 隨時開啟快捷選單：按 Ctrl + Shift + T（或在模組管理員、暫停選單點擊「AI 模組翻譯器」）。",
@@ -1727,6 +1745,8 @@ local GLOSSARY_UI_STRINGS = {
 		glossary_state_on_count_fmt = "已開啟（%d 個術語）",
 		dlg_status_glossary_on_fmt = "\n手動術語表：已開啟（%d 個術語，來自 %d 個模組）",
 		dlg_status_glossary_off = "\n手動術語表：已關閉",
+		menu_2_status_ver_fmt = "2. [狀態] v%s | %s | 已快取：%d 筆",
+		dlg_status_version_fmt = "模組版本：v%s\n",
 	},
 }
 
@@ -1860,6 +1880,14 @@ function M.LocalizePropMeta(prop)
 	end
 	prop.name = untranslated(M.Tr(k[1]))
 	prop.help = untranslated(M.Tr(k[2]))
+	if prop.id == "AutoTranslate" then
+		local verStr = (M.GetVersionDisplay and M.GetVersionDisplay()) or tostring(M.Version or "")
+		if verStr ~= "" then
+			local verLine = M.Tr("dlg_status_version_fmt", verStr):gsub("\n$", "")
+			prop.name = untranslated(M.Tr(k[1]) .. " [v" .. verStr .. "]")
+			prop.help = untranslated(M.Tr(k[2]) .. "\n\n" .. verLine)
+		end
+	end
 	if type(prop.items) == "table" then
 		local choiceLabelOverrides = {
 			active   = M.Tr("opt_choice_scope_active"),
@@ -2074,6 +2102,9 @@ function M.ApplyModUiLocalization()
 		myDef = type(modsDict) == "table" and modsDict[myId] or nil
 	end
 
+	local verStr = (M.GetVersionDisplay and M.GetVersionDisplay()) or tostring(M.Version or "")
+	local titleWithVer = (verStr ~= "") and (M.Tr("mod_title") .. " (v" .. verStr .. ")") or M.Tr("mod_title")
+
 	if type(myDef) == "table" then
 		local isPacked = type(myDef.IsPacked) == "function" and myDef:IsPacked()
 
@@ -2081,7 +2112,7 @@ function M.ApplyModUiLocalization()
 		-- Quando descompactado em AppData/Mods (modo autor / Mod Editor), mantém ModDef e items.lua
 		-- limpos (IsDirty() == false) para que o Upload para a Steam Workshop nunca sobrescreva metadata.lua!
 		if isPacked then
-			myDef.title = M.Tr("mod_title")
+			myDef.title = titleWithVer
 			myDef.description = M.Tr("mod_desc")
 			myDef.last_changes = M.Tr("mod_changes")
 		end
@@ -2098,7 +2129,7 @@ function M.ApplyModUiLocalization()
 	if type(modsUi) == "table" and type(modsUi.mod_ui_entries) == "table" then
 		local uiEntry = modsUi.mod_ui_entries[myId]
 		if type(uiEntry) == "table" then
-			uiEntry.DisplayName = M.Tr("mod_title")
+			uiEntry.DisplayName = titleWithVer
 		end
 
 		-- Atualiza ou restaura descrições dos mods no Gerenciador de Mods conforme filtros ativos

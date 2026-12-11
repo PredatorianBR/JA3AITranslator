@@ -22,7 +22,7 @@ return PlaceObj('ModDef', {
 	'steam_id', "3828475103",
 	'version_major', 2,
 	'version_minor', 2,
-	'version', 8,
+	'version', 9,
 	'lua_revision', 233360,
 	'saved_with_revision', 366685,
 	'default_options', {

@@ -12,6 +12,51 @@ end
 M.Version = "2.02-009"
 M.DataDir = "AppData/JA3TradutorIA"
 
+local function resolve_self_mod_def()
+	local myDef = rawget(_ENV, "CurrentModDef")
+	if type(myDef) == "table" then
+		return myDef
+	end
+	local modsDict = rawget(_ENV, "Mods")
+	if type(modsDict) == "table" then
+		local myId = rawget(_ENV, "CurrentModId") or "JA3TradutorIA"
+		myDef = modsDict[myId] or modsDict["JA3TradutorIA"]
+		if type(myDef) == "table" then
+			return myDef
+		end
+	end
+	return nil
+end
+
+function M.GetVersionDisplay()
+	local myDef = resolve_self_mod_def()
+	if myDef then
+		if type(myDef.GetVersionString) == "function" then
+			local ok, verStr = pcall(myDef.GetVersionString, myDef)
+			if ok and type(verStr) == "string" and verStr ~= "" then
+				return verStr
+			end
+		end
+		if tonumber(myDef.version_major) or tonumber(myDef.version_minor) or tonumber(myDef.version) then
+			return string.format(
+				"%d.%02d-%03d",
+				tonumber(myDef.version_major) or 0,
+				tonumber(myDef.version_minor) or 0,
+				tonumber(myDef.version) or 0
+			)
+		end
+	end
+	return tostring(M.Version or "2.02-009")
+end
+
+function M.GetModSourceDisplay()
+	local myDef = resolve_self_mod_def()
+	if myDef and type(myDef.source) == "string" and myDef.source ~= "" then
+		return tostring(myDef.source)
+	end
+	return ""
+end
+
 -- Obtém as primitivas assíncronas nativas (libcurl HTTPS + VFS AppData/HPK) do JA3.exe
 local bridge_err, fnWebReq, fnFileToStr, fnStrToFile, fnListFiles, fnCreatePath =
 	LuaCodeToTuple("AsyncWebRequest, AsyncFileToString, AsyncStringToFile, AsyncListFiles, AsyncCreatePath")
