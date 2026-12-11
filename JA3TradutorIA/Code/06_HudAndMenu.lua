@@ -698,11 +698,25 @@ function M.OpenControlMenu()
 			local quotaLabel = M.Tr("menu_7_quota_fmt", tierSummary)
 			local modsLabel = M.Tr("menu_8_mods_fmt", modsSummary)
 			local ignoreLangsLabel = M.Tr("menu_9_ignore_langs_fmt", ignoreLangsSummary)
+			local stats = type(M.LastGlossaryStats) == "table" and M.LastGlossaryStats or {}
+			local gTerms = (stats.langCode == targetMeta.code and tonumber(stats.termCount)) or 0
+			local gMods = (stats.langCode == targetMeta.code and tonumber(stats.sourceModsCount)) or 0
+			local glossaryStateText
+			if s.useManualModTerms ~= false then
+				if gTerms > 0 then
+					glossaryStateText = M.Tr("glossary_state_on_count_fmt", gTerms)
+				else
+					glossaryStateText = M.Tr("state_on")
+				end
+			else
+				glossaryStateText = M.Tr("state_inactive")
+			end
+			local glossaryLabel = M.Tr("menu_10_glossary_fmt", glossaryStateText)
 			local hudStateText = (s.showHudBanner ~= false) and M.Tr("state_on") or M.Tr("state_hidden")
-			local hudLabel = M.Tr("menu_10_hud_fmt", hudStateText)
+			local hudLabel = M.Tr("menu_11_hud_fmt", hudStateText)
 			local descStateText = (s.translateModDescriptions ~= false) and M.Tr("state_on") or M.Tr("state_inactive")
-			local descLabel = M.Tr("menu_11_desc_fmt", descStateText)
-			local retranslateLabel = M.Tr("menu_12_retranslate")
+			local descLabel = M.Tr("menu_12_desc_fmt", descStateText)
+			local retranslateLabel = M.Tr("menu_13_retranslate")
 			local closeLabel = M.Tr("menu_0_close")
 
 			local choices = {
@@ -715,6 +729,7 @@ function M.OpenControlMenu()
 				quotaLabel,
 				modsLabel,
 				ignoreLangsLabel,
+				glossaryLabel,
 				hudLabel,
 				descLabel,
 				retranslateLabel,
@@ -726,7 +741,7 @@ function M.OpenControlMenu()
 				choices,
 				M.Tr("panel_title_fmt", M.Version),
 				choices[1],
-				13,
+				14,
 				false,
 				"idJA3TradutorIAMenu"
 			)
@@ -740,6 +755,9 @@ function M.OpenControlMenu()
 					M.StartBackgroundTranslation(true)
 				end
 			elseif picked == statusLabel then
+				local glossaryStatusLine = (s.useManualModTerms ~= false)
+					and M.Tr("dlg_status_glossary_on_fmt", gTerms, gMods)
+					or M.Tr("dlg_status_glossary_off")
 				show_info_box(
 					M.Tr("dlg_status_title"),
 					M.Tr(
@@ -755,7 +773,7 @@ function M.OpenControlMenu()
 						targetMeta.code,
 						M.TextCacheCount,
 						M.IdMapCount
-					) .. M.Tr("dlg_status_filters_fmt", modsSummary, ignoreLangsSummary)
+					) .. M.Tr("dlg_status_filters_fmt", modsSummary, ignoreLangsSummary) .. glossaryStatusLine
 				)
 			elseif picked == keyLabel then
 				if waitInput then
@@ -871,6 +889,9 @@ function M.OpenControlMenu()
 						sync_option_to_engine("TargetLanguage", canonicalLang)
 						M.SaveSettings()
 						M.StopBackgroundTranslation("status_switching_lang")
+						if M.InvalidateManualGlossary then
+							M.InvalidateManualGlossary()
+						end
 						local newMeta = M.ResolveLanguage(canonicalLang)
 						M.LoadLanguageDatabases(newMeta.code, true)
 						M.ApplySavedTranslationsToMemory(true)
@@ -895,6 +916,17 @@ function M.OpenControlMenu()
 				open_mods_selection_menu(desktop, waitList)
 			elseif picked == ignoreLangsLabel then
 				open_ignore_languages_menu(desktop, waitList)
+			elseif picked == glossaryLabel then
+				s.useManualModTerms = not (s.useManualModTerms ~= false)
+				s.lastSyncedUseManualModTerms = s.useManualModTerms
+				sync_option_to_engine("UseManualModTerms", s.useManualModTerms)
+				M.SaveSettings()
+				if M.InvalidateManualGlossary then
+					M.InvalidateManualGlossary()
+				end
+				if s.useManualModTerms and s.autoTranslate ~= false then
+					M.StartBackgroundTranslation(true)
+				end
 			elseif picked == hudLabel then
 				s.showHudBanner = not (s.showHudBanner ~= false)
 				sync_option_to_engine("ShowHudBanner", s.showHudBanner)

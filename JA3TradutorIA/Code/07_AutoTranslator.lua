@@ -92,6 +92,9 @@ function M.OnFiltersChanged()
 		M.StopBackgroundTranslation("status_restarting")
 	end
 	M.LastScanReports = {}
+	if M.InvalidateManualGlossary then
+		M.InvalidateManualGlossary()
+	end
 	M.ReapplyTranslationsWithCurrentFilters(true)
 	if M.ApplyModUiLocalization then
 		pcall(M.ApplyModUiLocalization)
@@ -200,11 +203,17 @@ function M.StartBackgroundTranslation(manualTrigger)
 				return
 			end
 
-			-- 2. Passo Zero-API: resolve instantaneamente tudo que já está no cache_<lang>.json
+			-- 2. Passo Zero-API: resolve instantaneamente termos exatos manuais e o que já está no cache_<lang>.json
+			local glossary = nil
+			if s.useManualModTerms ~= false and M.BuildManualModGlossary then
+				glossary = M.BuildManualModGlossary(targetMeta, s, reports, manualTrigger == true)
+			end
+
 			local cacheHitIdPairs = {}
 			local cacheHitKeyOwners = {}
 			local backfilledTextPairs = {}
 			local cacheHitsCount = 0
+			local manualExactHits = 0
 			local totalModEntries = 0
 			local totalAlreadyTranslated = 0
 			local eligibleModsCount = 0
@@ -233,14 +242,26 @@ function M.StartBackgroundTranslation(manualTrigger)
 								backfilledTextPairs[entry.sourceText] = existingById
 							end
 						else
-							local existingByText = M.ActiveTextCache[entry.sourceText]
-							if type(existingByText) == "string" and existingByText ~= "" then
-								cacheHitIdPairs[entry.key] = existingByText
+							local manualExact = glossary and M.LookupExactManualTerm and M.LookupExactManualTerm(glossary, entry.sourceText) or nil
+							if type(manualExact) == "string" and manualExact ~= "" then
+								cacheHitIdPairs[entry.key] = manualExact
 								cacheHitKeyOwners[entry.key] = rep.id
 								cacheHitsCount = cacheHitsCount + 1
+								manualExactHits = manualExactHits + 1
 								totalAlreadyTranslated = totalAlreadyTranslated + 1
+								if not M.ActiveTextCache[entry.sourceText] then
+									backfilledTextPairs[entry.sourceText] = manualExact
+								end
 							else
-								modMissingEntries[#modMissingEntries + 1] = entry
+								local existingByText = M.ActiveTextCache[entry.sourceText]
+								if type(existingByText) == "string" and existingByText ~= "" then
+									cacheHitIdPairs[entry.key] = existingByText
+									cacheHitKeyOwners[entry.key] = rep.id
+									cacheHitsCount = cacheHitsCount + 1
+									totalAlreadyTranslated = totalAlreadyTranslated + 1
+								else
+									modMissingEntries[#modMissingEntries + 1] = entry
+								end
 							end
 						end
 					end
@@ -256,7 +277,7 @@ function M.StartBackgroundTranslation(manualTrigger)
 
 			if cacheHitsCount > 0 or next(backfilledTextPairs) ~= nil then
 				M.CommitBatchTranslations(targetMeta.code, cacheHitIdPairs, backfilledTextPairs, true, cacheHitKeyOwners)
-				M.Log("Applied %d cached translations instantly!", cacheHitsCount)
+				M.Log("Applied %d cached/manual translations instantly (%d from manual glossary)!", cacheHitsCount, manualExactHits)
 			end
 
 			if eligibleModsCount == 0 and skippedModsCount > 0 then
@@ -364,6 +385,11 @@ function M.StartBackgroundTranslation(manualTrigger)
 							nil
 						)
 
+						local matchedGlossary = nil
+						if glossary and s.useManualModTerms ~= false and M.FindRelevantGlossaryTerms then
+							matchedGlossary = M.FindRelevantGlossaryTerms(glossary, chunkSources, 45, 1800)
+						end
+
 						local batchRes = M.TranslateUniqueBatch(
 							chunkSources,
 							rep.sourceLang,
@@ -374,7 +400,8 @@ function M.StartBackgroundTranslation(manualTrigger)
 								M.SetLiveRawText(waitMsg)
 								M.UpdateHudBanner(rep.title, waitMsg, pct, nil)
 							end,
-							0
+							0,
+							matchedGlossary
 						)
 
 						if not batchRes.ok then
@@ -460,6 +487,9 @@ end
 
 function OnMsg.ModsReloaded()
 	M.HasInitializedOnce = true
+	if M.InvalidateManualGlossary then
+		M.InvalidateManualGlossary()
+	end
 	M.InitializeModLifecycle("ModsReloaded")
 end
 
@@ -467,12 +497,15 @@ function OnMsg.ApplyModOptions(mod_id)
 	local myId = rawget(_ENV, "CurrentModId") or "JA3TradutorIA"
 	if mod_id == myId then
 		M.ApplyModUiLocalization()
-		local s, langChanged, filtersChanged = M.SyncFromModOptions()
+		local s, langChanged, filtersChanged = M.SyncFromModOptions(true)
 		if langChanged or filtersChanged then
 			if M.IsWorkerRunning() then
 				M.StopBackgroundTranslation("status_restarting")
 			end
 			M.LastScanReports = {}
+			if M.InvalidateManualGlossary then
+				M.InvalidateManualGlossary()
+			end
 			if langChanged then
 				local targetMeta = M.ResolveLanguage(s.targetLanguage)
 				M.LoadLanguageDatabases(targetMeta.code, true)
@@ -526,6 +559,9 @@ function OnMsg.TranslationChanged()
 				M.StopBackgroundTranslation("status_switching_lang")
 			end
 			M.LastScanReports = {}
+			if M.InvalidateManualGlossary then
+				M.InvalidateManualGlossary()
+			end
 		end
 		M.LoadLanguageDatabases(targetMeta.code, targetChanged)
 		M.ReapplyTranslationsWithCurrentFilters(true)

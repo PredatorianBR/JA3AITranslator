@@ -1,38 +1,39 @@
-[h1]JA3 Tradutor IA — Auto-Tradutor de Mods em Segundo Plano (100% Dentro do Jogo)[/h1]
+[h1]JA3 Tradutor IA — Traduza Seus Mods Automaticamente Dentro do Jogo[/h1]
 
-Cansado de jogar excelentes mods da Steam Workshop em inglês, russo ou chinês enquanto o seu [b]Jagged Alliance 3[/b] está em Português?
-O [b]JA3 Tradutor IA[/b] detecta automaticamente os mods instalados/ativos, identifica o idioma original de cada mod e traduz todos os textos [b]diretamente dentro do jogo em segundo plano[/b] usando Inteligência Artificial — [b]sem precisar instalar ou abrir nenhum programa `.exe` externo![/b]
+Quer jogar mods da Oficina Steam que só existem em inglês, russo, chinês ou alemão diretamente no seu idioma, sem trabalho manual?
+O [b]JA3 Tradutor IA[/b] encontra seus mods do [b]Jagged Alliance 3[/b], reconhece o idioma de cada um e traduz todos os textos [b]diretamente dentro do jogo, em segundo plano[/b] — sem precisar baixar ou abrir nenhum programa externo.
 
 [hr][/hr]
 
-[h2]Principais Recursos[/h2]
+[h2]O que o mod faz[/h2]
 [list]
-[*][b]100% Nativo em Background:[/b] Jogue normalmente enquanto as traduções acontecem em segundo plano e entram ao vivo na memória do jogo.
-[*][b]Interface no Mesmo Idioma do Jogo:[/b] Todos os menus, opções do mod, barra de progresso e atalhos adaptam-se automaticamente e em tempo real ao idioma configurado no seu Jagged Alliance 3 (Português, Inglês, Espanhol, Francês, Alemão, Russo, Polonês, Indonésio e Chinês).
-[*][b]Salvamento e Restauração Automática:[/b] Todas as linhas traduzidas ficam salvas permanentemente em cache no seu PC (`AppData\Roaming\Jagged Alliance 3\JA3TradutorIA`) e são reaplicadas instantaneamente em menos de 1 segundo sempre que você abrir o jogo.
-[*][b]Detecção Inteligente de Cota (Chave Gratuita vs. Paga):[/b] Detecta automaticamente se sua chave de API é [i]Free Tier[/i] ou [i]Paid Tier[/i] e calibra sozinho o tamanho dos lotes, intervalo entre requisições e backoff contra erros HTTP 429.
-[*][b]Proteção Total de Tags do Motor Haemimont:[/b] Preserva 100% intactas variáveis táticas, cores, ícones e formatações (`<MercName>`, `<color ...>`, `<image ...>`, `[b]`, `%d`, `%s`).
-[*][b]Suporte a Múltiplos Provedores de IA (Nuvem ou 100% Offline):[/b]
-  • [b]Google Gemini[/b] (suporta chave gratuita do Google AI Studio — `gemini-2.5-flash` / `gemini-2.5-flash-lite`)
-  • [b]OpenAI[/b] (`gpt-4.1-mini`, `gpt-4o-mini`, etc.)
-  • [b]OpenRouter[/b] / [b]Groq[/b] / [b]DeepSeek[/b]
-  • [b]Ollama[/b] ou [b]LM Studio[/b] (100% local/offline na sua GPU, sem chave de API e sem limite de cota!)
+[*][b]Traduz enquanto você joga:[/b] Você joga normalmente e os textos dos mods vão sendo traduzidos e atualizados na tela em tempo real, sem precisar reiniciar o jogo a cada etapa.
+[*][b]Menus e opções no seu idioma:[/b] Botões, menus, notificações e opções do tradutor se ajustam sozinhos ao idioma escolhido no seu Jagged Alliance 3 (Português, Inglês, Espanhol, Francês, Alemão, Russo, Polonês, Indonésio e Chinês).
+[*][b]Você escolhe o que traduzir:[/b] Selecione exatamente quais mods quer traduzir ou pule automaticamente mods que já estejam no idioma do jogo (ou em qualquer outro idioma que você preferir).
+[*][b]Nomes consistentes em todo o jogo (ativado por padrão):[/b] O tradutor lê termos já traduzidos manualmente em outros mods instalados e usa os mesmos nomes para armas, itens, munições e habilidades nas novas traduções.
+[*][b]Salva tudo automaticamente no seu PC:[/b] Tudo o que já foi traduzido fica guardado e aparece na hora quando você abrir o jogo de novo — nenhum texto é traduzido duas vezes.
+[*][b]Ritmo inteligente para chaves gratuitas ou pagas:[/b] Percebe sozinho se a sua chave é gratuita ou paga e ajusta a velocidade para evitar pausas por limite de uso.
+[*][b]Mantém o visual original intacto:[/b] Preserva cores, ícones, valores de dano e nomes dos mercenários sem bagunçar os textos do jogo.
+[*][b]Funciona com várias IAs (na nuvem ou sem internet):[/b] Escolha entre Google Gemini (funciona com chave gratuita), ChatGPT (OpenAI), OpenRouter, Groq, DeepSeek ou uma IA rodando 100% offline no seu computador (Ollama ou LM Studio).
 [/list]
 
 [hr][/hr]
 
-[h2]Como Usar (Em 30 Segundos)[/h2]
+[h2]Como começar passo a passo[/h2]
 [olist]
 [*]Inscreva-se no mod e [b]ative-o no Gerenciador de Mods[/b] do Jagged Alliance 3.
-[*]Dentro do jogo, pressione [b]Ctrl + Shift + T[/b] (ou clique no botão [b]TRADUTOR IA[/b] no Gerenciador de Mods ou no Menu de Pausa).
-[*]Escolha o [b]Provedor de IA[/b] e cole sua [b]Chave de API[/b] (ex.: chave gratuita do Google AI Studio para o Gemini, ou selecione Ollama/LM Studio para uso local).
-[*]Pronto! O mod detectará automaticamente o idioma de cada mod instalado e traduzirá tudo em segundo plano, salvando cada lote em tempo real.
+[*]Pegue uma chave de acesso de IA — a chave gratuita do [b]Google Gemini[/b] (em [i]aistudio.google.com[/i]) já funciona muito bem — ou rode uma IA local no seu PC (Ollama ou LM Studio).
+[*]No jogo, pressione [b]Ctrl + Shift + T[/b] (ou clique no botão [b]TRADUTOR IA[/b] no Gerenciador de Mods ou no Menu de Pausa).
+[*]Escolha o serviço de IA, cole sua chave e selecione o idioma desejado (por padrão ele já acompanha o idioma do seu jogo).
+[*]Pronto! Uma barrinha discreta no canto da tela mostra o progresso enquanto você joga e some sozinha quando terminar.
 [/olist]
+[b]Dica:[/b] Pelo painel [b]Ctrl + Shift + T[/b] ou em [b]Opções → Mods[/b], você pode escolher mods específicos, definir idiomas que devem ser ignorados, traduzir as descrições no menu de Mods e ativar ou desativar o glossário de termos manuais.
 
 [hr][/hr]
 
-[h2]Privacidade & Compatibilidade[/h2]
+[h2]Dúvidas Comuns[/h2]
 [list]
-[*][b]100% Seguro e Privado:[/b] Sua chave de API fica salva apenas localmente na sua pasta `AppData` pessoal e é enviada exclusivamente ao endpoint oficial do provedor de IA escolhido por você.
-[*][b]Compatibilidade Universal:[/b] Funciona com mods de armas, mercenários, campanhas, missões, perks, overhaul (ex.: Vanilla Redux, Action Bar Plus, Audaki's, etc.) e pode ser ativado ou desativado a qualquer momento sem afetar seus saves!
+[*][b]Posso ativar ou desativar em uma campanha já começada?[/b] Sim! O mod não altera arquivos de outros mods nem modifica seus saves — você pode ligar ou desligar a qualquer momento.
+[*][b]Minha chave de IA fica segura?[/b] Sim. Ela fica salva apenas no seu próprio computador e é enviada somente ao serviço de IA que você escolheu.
+[*][b]Vai traduzir tudo de novo toda vez que eu abrir o jogo?[/b] Não. Todas as traduções ficam salvas e carregam instantaneamente na próxima vez que você jogar.
 [/list]

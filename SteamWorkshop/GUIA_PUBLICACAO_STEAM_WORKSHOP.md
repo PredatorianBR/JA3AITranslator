@@ -12,13 +12,14 @@ O pacote do mod em [`../JA3TradutorIA/`](../JA3TradutorIA) (já sincronizado em 
 | Arquivo | Função |
 | :--- | :--- |
 | [`metadata.lua`](../JA3TradutorIA/metadata.lua) | Metadados oficiais (`ModDef`), tags (`Localization`, `UI`, `Libs & Modding Tools`, `Game Settings`), `Preview.png`, `last_changes` e lista `ignore_files` blindada |
-| [`items.lua`](../JA3TradutorIA/items.lua) | Opções nativas do menu *Opções -> Mods* (`ModItemOption*`) + registro dos 8 módulos Lua (`ModItemCode`) |
+| [`items.lua`](../JA3TradutorIA/items.lua) | Opções nativas do menu *Opções -> Mods* (`ModItemOption*`) + registro dos 9 módulos Lua (`ModItemCode`) |
 | [`Preview.png`](../JA3TradutorIA/Preview.png) | Miniatura oficial `16:9` (`800x450`, `~729 KB`, abaixo do limite de `1 MB` da Steam) com zona segura central `1:1` |
 | [`Code/01_EngineBridge.lua`](../JA3TradutorIA/Code/01_EngineBridge.lua) | Ponte segura com `LuaModEnv` e codec JSON puro em Lua |
 | [`Code/01b_UiLocalization.lua`](../JA3TradutorIA/Code/01b_UiLocalization.lua) | Localização dinâmica da UI do mod nos 10 idiomas oficiais do JA3 |
 | [`Code/02_TagProtector.lua`](../JA3TradutorIA/Code/02_TagProtector.lua) | Proteção e restauração de tags táticas (`<color>`, `<image>`, placeholders, variáveis) |
 | [`Code/03_StorageAndCache.lua`](../JA3TradutorIA/Code/03_StorageAndCache.lua) | Persistência em `AppData/JA3TradutorIA/` (fora da pasta do mod) e injeção em `TranslationTable` |
 | [`Code/04_ModStringScanner.lua`](../JA3TradutorIA/Code/04_ModStringScanner.lua) | Scanner de mods instalados/ativos e detector automático do idioma de origem |
+| [`Code/04b_ManualGlossary.lua`](../JA3TradutorIA/Code/04b_ManualGlossary.lua) | Lê termos já traduzidos manualmente em outros mods (`loctables` CSV, overrides Lua, `TranslationTable`) para reuso exato sem API e coerência terminológica na IA |
 | [`Code/05_AiClient.lua`](../JA3TradutorIA/Code/05_AiClient.lua) | Cliente HTTP assíncrono multi-provedor + calibração automática de cota Gratuita vs. Paga |
 | [`Code/06_HudAndMenu.lua`](../JA3TradutorIA/Code/06_HudAndMenu.lua) | Barra de progresso sutil no HUD + painel interativo (`Ctrl+Shift+T`) |
 | [`Code/07_AutoTranslator.lua`](../JA3TradutorIA/Code/07_AutoTranslator.lua) | Worker em segundo plano (`CreateRealTimeThread`) e hooks de ciclo de vida do motor |

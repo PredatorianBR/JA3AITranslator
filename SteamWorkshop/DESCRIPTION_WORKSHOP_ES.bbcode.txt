@@ -1,39 +1,39 @@
-[h1]JA3 AI Translator — Traductor de Mods 100% Nativo en Segundo Plano[/h1]
+[h1]JA3 AI Translator — Traduce tus Mods Automáticamente Dentro del Juego[/h1]
 
-¿Quieres jugar a mods de Steam Workshop escritos en inglés, ruso, chino, alemán u otros idiomas directamente en tu idioma?
-[b]JA3 AI Translator[/b] analiza automáticamente tus mods activos/instalados de [b]Jagged Alliance 3[/b], detecta el idioma original de cada mod y traduce todos los textos [b]en segundo plano directamente dentro del juego[/b] mediante IA — ¡[b]sin necesidad de ejecutables `.exe` externos![/b]
+¿Quieres disfrutar de mods de Steam Workshop escritos en inglés, ruso, chino, alemán u otros idiomas directamente en tu propio idioma y sin trabajo manual?
+[b]JA3 AI Translator[/b] encuentra automáticamente tus mods de [b]Jagged Alliance 3[/b], detecta el idioma original de cada uno y traduce todos sus textos [b]en segundo plano dentro del propio juego[/b] — sin necesidad de instalar ni abrir programas externos.
 
 [hr][/hr]
 
-[h2]Características Principales[/h2]
+[h2]Qué hace el mod[/h2]
 [list]
-[*][b]Traducción 100% Nativa en Segundo Plano:[/b] Sigue jugando normalmente mientras los textos de los mods se traducen en segundo plano y se aplican en vivo en la memoria del juego.
-[*][b]Interfaz Adaptada al Idioma del Juego:[/b] Todos los menús, opciones del mod, indicadores de progreso en el HUD y diálogos se adaptan en tiempo real al idioma activo de Jagged Alliance 3 (Español, Inglés, Portugués de Brasil, Francés, Alemán, Ruso, Polaco, Indonesio, Chino Simplificado y Chino Tradicional).
-[*][b]Filtros por Mod y por Idioma Ignorado:[/b] Elige traducir solo mods seleccionados manualmente y omite los mods que ya están en tu idioma (o en cualquier idioma que decidas ignorar).
-[*][b]Caché Local Persistente (Restauración Instantánea):[/b] Cada línea traducida se guarda en disco (`AppData\Roaming\Jagged Alliance 3\JA3TradutorIA`) y se restaura en menos de 1 segundo al iniciar el juego — nunca pagas ni esperas dos veces por el mismo texto.
-[*][b]Calibración Automática de Cuota (Gratuita vs. de Pago):[/b] Detecta automáticamente si tu clave de API es [i]Free Tier[/i] o [i]Paid Tier[/i] y ajusta el tamaño de lote, el retraso entre solicitudes y los reintentos HTTP 429.
-[*][b]Protección Total de Etiquetas y Variables Haemimont:[/b] Mantiene intactas las etiquetas tácticas, variables, iconos y formatos (`<MercName>`, `<color ...>`, `<image ...>`, `[b]`, `%d`, `%s`).
-[*][b]Soporte Multi-Proveedor (Nube o IA Local Offline):[/b]
-  • [b]Google Gemini[/b] (compatible con claves gratuitas de Google AI Studio — `gemini-2.5-flash` / `gemini-2.5-flash-lite`)
-  • [b]OpenAI[/b] (`gpt-4.1-mini`, `gpt-4o-mini`, etc.)
-  • [b]OpenRouter[/b] / [b]Groq[/b] / [b]DeepSeek[/b]
-  • [b]Ollama[/b] o [b]LM Studio[/b] (¡100% local y sin conexión en tu propia GPU, sin claves ni límites de cuota!)
+[*][b]Traduce mientras juegas:[/b] Juega con normalidad mientras los textos de los mods se traducen en segundo plano y aparecen al instante dentro del juego.
+[*][b]Interfaz en tu idioma:[/b] Todos los menús, botones, opciones e indicadores se adaptan automáticamente al idioma activo de tu Jagged Alliance 3 (Español, Inglés, Portugués de Brasil, Francés, Alemán, Ruso, Polaco, Indonesio, Chino Simplificado y Chino Tradicional).
+[*][b]Tú eliges qué traducir:[/b] Selecciona manualmente qué mods quieres traducir u omite de forma automática los mods que ya estén en el idioma del juego o en los idiomas que prefieras dejar sin cambios.
+[*][b]Nombres coherentes en todo el juego (activado por defecto):[/b] Aprende automáticamente los términos ya traducidos manualmente en otros mods instalados y los reutiliza en las nuevas traducciones para que armas, objetos y habilidades mantengan siempre los mismos nombres.
+[*][b]Guarda todo en tu PC:[/b] Cada línea traducida queda guardada automáticamente y se aplica al instante la próxima vez que abras el juego — nunca traduce dos veces el mismo texto.
+[*][b]Ritmo inteligente para claves gratuitas o de pago:[/b] Detecta por sí solo si usas una clave gratuita o de pago y ajusta su velocidad para evitar interrupciones por límite de uso.
+[*][b]Mantiene intacto el estilo del juego:[/b] Respeta colores, iconos, valores de daño y apodos de los mercenarios para que todo se vea natural.
+[*][b]Funciona con varias IA (en la nube o sin internet):[/b] Compatible con Google Gemini (funciona con clave gratuita), ChatGPT (OpenAI), OpenRouter, Groq, DeepSeek o IA local 100% sin conexión en tu PC (Ollama o LM Studio).
 [/list]
 
 [hr][/hr]
 
-[h2]Configuración Rápida (30 Segundos)[/h2]
+[h2]Cómo empezar paso a paso[/h2]
 [olist]
 [*]Suscríbete y [b]activa JA3 AI Translator[/b] en el Gestor de Mods de Jagged Alliance 3.
-[*]Pulsa [b]Ctrl + Shift + T[/b] en cualquier momento dentro del juego (o haz clic en [b]TRADUCTOR IA[/b] en el Gestor de Mods o en el Menú de Pausa).
-[*]Selecciona tu [b]Proveedor de IA[/b], pega tu [b]Clave de API[/b] (por ejemplo, una clave gratuita de Google AI Studio, o elige Ollama / LM Studio para uso local) y elige el [b]Idioma de Destino[/b] (por defecto [i]Auto - Idioma del juego[/i]).
-[*]¡Listo! Los mods activos se escanean, traducen en segundo plano y guardan automáticamente.
+[*]Consigue una clave de acceso de IA — la clave gratuita de [b]Google Gemini[/b] (en [i]aistudio.google.com[/i]) funciona muy bien — o usa una IA local en tu PC (Ollama o LM Studio).
+[*]Dentro del juego, pulsa [b]Ctrl + Shift + T[/b] (o haz clic en el botón [b]TRADUCTOR IA[/b] en el Gestor de Mods o en el Menú de Pausa).
+[*]Elige el servicio de IA, pega tu clave y confirma el idioma de destino (por defecto sigue automáticamente el idioma del juego).
+[*]¡Listo! Una pequeña barra en la esquina superior derecha muestra el avance mientras juegas y se oculta sola al terminar.
 [/olist]
+[b]Consejo:[/b] Desde [b]Ctrl + Shift + T[/b] o [b]Opciones → Mods[/b] puedes elegir mods específicos, indicar qué idiomas ignorar, traducir las descripciones en el menú de Mods o activar/desactivar la reutilización de términos manuales.
 
 [hr][/hr]
 
-[h2]Privacidad y Seguridad de Partidas[/h2]
+[h2]Preguntas Frecuentes[/h2]
 [list]
-[*][b]100% Privado:[/b] Tu clave de API se guarda únicamente de forma local en `AppData\Roaming\Jagged Alliance 3\JA3TradutorIA` y solo se envía directamente al proveedor de IA elegido.
-[*][b]100% Seguro para tus Partidas Guardadas:[/b] Traduce entradas de `TranslationTable` en memoria en tiempo de ejecución — puedes activarlo o desactivarlo en cualquier momento durante una campaña.
+[*][b]¿Es seguro para mis partidas guardadas?[/b] ¡Sí! Nunca modifica los archivos de otros mods ni tus partidas — puedes activarlo o desactivarlo en cualquier momento de la campaña.
+[*][b]¿Mi clave de IA está segura?[/b] Sí. Se guarda únicamente en tu propio ordenador y solo se envía al servicio de IA que hayas elegido.
+[*][b]¿Tiene que traducir todo cada vez que inicio el juego?[/b] No. Todo lo ya traducido queda guardado y aparece de inmediato al abrir el juego.
 [/list]

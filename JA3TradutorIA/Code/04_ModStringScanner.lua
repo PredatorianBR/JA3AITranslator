@@ -132,6 +132,9 @@ local function skip_ws_and_comments(src, pos)
 	return pos
 end
 
+M.ParseLuaStringAt = parse_lua_string_at
+M.SkipWsAndComments = skip_ws_and_comments
+
 -- Extrai todos os pares T(id, "texto") / T{id, "texto"} de um código-fonte Lua
 function M.ScanLuaSourceForTs(src, outEntries)
 	if type(src) ~= "string" or #src < 6 then return end

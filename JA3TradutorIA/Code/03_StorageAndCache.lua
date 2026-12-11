@@ -92,6 +92,8 @@ function M.DefaultSettings()
 		ignoredLanguages = {},
 		lastSyncedScanScope = "active",
 		lastSyncedIgnoreOption = "auto",
+		useManualModTerms = true,
+		lastSyncedUseManualModTerms = true,
 		translateModDescriptions = true,
 		autoTuneQuota = true,
 		showHudBanner = true,
@@ -173,8 +175,10 @@ function M.LoadSettings()
 	end
 
 	local hadLastSyncedScope = false
+	local hadLastSyncedGlossary = false
 	if type(disk) == "table" then
 		hadLastSyncedScope = (disk.lastSyncedScanScope ~= nil)
+		hadLastSyncedGlossary = (disk.lastSyncedUseManualModTerms ~= nil)
 		for k, v in pairs(disk) do
 			if v ~= nil then
 				defaults[k] = v
@@ -190,6 +194,7 @@ function M.LoadSettings()
 	defaults.ignoredLanguages = normalize_bool_map(defaults.ignoredLanguages)
 	defaults.ignoreTargetLanguage = (defaults.ignoreTargetLanguage ~= false)
 	defaults.ignoreGameLanguage = (defaults.ignoreGameLanguage == true)
+	defaults.useManualModTerms = (defaults.useManualModTerms ~= false)
 
 	if M.NormalizeScanScope then
 		defaults.scanScope = M.NormalizeScanScope(defaults.scanScope)
@@ -201,6 +206,11 @@ function M.LoadSettings()
 	end
 	if type(defaults.lastSyncedIgnoreOption) ~= "string" or defaults.lastSyncedIgnoreOption == "" then
 		defaults.lastSyncedIgnoreOption = "auto"
+	end
+	if not hadLastSyncedGlossary then
+		defaults.lastSyncedUseManualModTerms = defaults.useManualModTerms
+	else
+		defaults.lastSyncedUseManualModTerms = (defaults.lastSyncedUseManualModTerms ~= false)
 	end
 
 	local prov = string.lower(tostring(defaults.provider or "gemini"))
@@ -255,6 +265,8 @@ function M.SaveSettings()
 			ignoredLanguages = M.Settings.ignoredLanguages,
 			lastSyncedScanScope = M.Settings.lastSyncedScanScope,
 			lastSyncedIgnoreOption = M.Settings.lastSyncedIgnoreOption,
+			useManualModTerms = M.Settings.useManualModTerms,
+			lastSyncedUseManualModTerms = M.Settings.lastSyncedUseManualModTerms,
 			translateModDescriptions = M.Settings.translateModDescriptions,
 			detectedTier = M.Settings.detectedTier,
 			detectedTierSummary = M.Settings.detectedTierSummary,
@@ -268,7 +280,7 @@ function M.SaveSettings()
 end
 
 -- Sincroniza as opções nativas do menu Opções de Mods do JA3 com M.Settings
-function M.SyncFromModOptions()
+function M.SyncFromModOptions(fromApplyModOptions)
 	local s = M.LoadSettings()
 	local opts = rawget(_ENV, "CurrentModOptions")
 	if not opts then
@@ -356,6 +368,27 @@ function M.SyncFromModOptions()
 			end
 			changed = true
 			filtersChanged = true
+		end
+	end
+
+	local optGlossary = opts.UseManualModTerms
+	if optGlossary ~= nil then
+		if fromApplyModOptions == true then
+			if s.useManualModTerms ~= optGlossary or s.lastSyncedUseManualModTerms ~= optGlossary then
+				s.useManualModTerms = optGlossary
+				s.lastSyncedUseManualModTerms = optGlossary
+				changed = true
+				filtersChanged = true
+			end
+		else
+			if optGlossary ~= s.lastSyncedUseManualModTerms then
+				s.lastSyncedUseManualModTerms = optGlossary
+				s.useManualModTerms = optGlossary
+				changed = true
+				filtersChanged = true
+			elseif optGlossary ~= s.useManualModTerms then
+				rawset(opts, "UseManualModTerms", s.useManualModTerms)
+			end
 		end
 	end
 

@@ -9,7 +9,7 @@ if not M then
 	rawset(_ENV, "JA3TradutorIA", M)
 end
 
-M.Version = "2.2.0"
+M.Version = "2.02-009"
 M.DataDir = "AppData/JA3TradutorIA"
 
 -- Obtém as primitivas assíncronas nativas (libcurl HTTPS + VFS AppData/HPK) do JA3.exe

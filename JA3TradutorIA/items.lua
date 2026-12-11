@@ -102,6 +102,12 @@ return {
 		},
 	}),
 	PlaceObj('ModItemOptionToggle', {
+		'name', "UseManualModTerms",
+		'DisplayName', "Use Manual Terms from Other Mods (Glossary)",
+		'Help', "Reads terms already manually translated in other mods and reuses them in new AI translations to keep terminology consistent across the entire game.",
+		'DefaultValue', true,
+	}),
+	PlaceObj('ModItemOptionToggle', {
 		'name', "TranslateModDescriptions",
 		'DisplayName', "Translate Mod Descriptions in MODS Menu",
 		'Help', "Translates the titles and descriptions of mods in the in-game Mod Manager into your language.",
@@ -138,6 +144,10 @@ return {
 	PlaceObj('ModItemCode', {
 		'name', "04_ModStringScanner",
 		'CodeFileName', "Code/04_ModStringScanner.lua",
+	}),
+	PlaceObj('ModItemCode', {
+		'name', "04b_ManualGlossary",
+		'CodeFileName', "Code/04b_ManualGlossary.lua",
 	}),
 	PlaceObj('ModItemCode', {
 		'name', "05_AiClient",

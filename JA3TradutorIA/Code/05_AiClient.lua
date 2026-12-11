@@ -433,17 +433,32 @@ local function classify_429_error(bodyStr)
 	return isDaily, retrySec
 end
 
-local function build_system_prompt(sourceLangMeta, targetLangMeta, modTitle)
+local function sanitize_glossary_text(s)
+	return tostring(s or ""):gsub("[\r\n\t]+", " "):gsub('"', "'")
+end
+
+local function build_system_prompt(sourceLangMeta, targetLangMeta, modTitle, glossaryTerms)
 	local srcName = sourceLangMeta and sourceLangMeta.promptName or "English"
 	local dstName = targetLangMeta and targetLangMeta.promptName or "Portuguese (Brazil)"
-	return table.concat({
+	local lines = {
 		"You are an expert game localization translator for the tactical RPG 'Jagged Alliance 3' (mod: '" .. tostring(modTitle or "Mod") .. "').",
 		"Translate every item in the JSON array from " .. srcName .. " into natural, idiomatic " .. dstName .. " fitting military/mercenary tactical RPG terminology.",
 		"STRICT RULES:",
 		"1. Keep EVERY placeholder token like ⟦T0⟧, ⟦T1⟧, ⟦T2⟧ EXACTLY intact in its proper grammatical position. NEVER translate, rename, space out, or delete any ⟦Tn⟧ token.",
 		"2. Preserve line breaks (\\n), bullet symbols, +/- stat signs, weapon calibers (e.g. 5.56mm, 7.62x39, .50 BMG), and proper mercenary nicknames.",
 		"3. Return ONLY a valid JSON object in the exact schema: {\"t\":[{\"i\":1,\"v\":\"translated text\"}, ...]} matching every input index \"i\". No markdown, no explanations.",
-	}, "\n")
+	}
+
+	if type(glossaryTerms) == "table" and #glossaryTerms > 0 then
+		lines[#lines + 1] = "4. TERMINOLOGY CONSISTENCY (from other installed mods already translated manually): Reuse these established translations consistently when the same term or concept appears (adapting grammar, gender, and pluralization naturally; translate normally if a word has a different contextual meaning):"
+		for _, pair in ipairs(glossaryTerms) do
+			if type(pair) == "table" and type(pair.src) == "string" and type(pair.dst) == "string" then
+				lines[#lines + 1] = '- "' .. sanitize_glossary_text(pair.src) .. '" => "' .. sanitize_glossary_text(pair.dst) .. '"'
+			end
+		end
+	end
+
+	return table.concat(lines, "\n")
 end
 
 local function execute_single_ai_request(payloadArray, sysPrompt, settings)
@@ -612,7 +627,7 @@ local function parse_ai_translation_payload(rawAiText, expectedCount)
 end
 
 -- Traduz uma lista de itens únicos { sourceText = "..." } -> retorna { ok, translations = { [srcText] = dstText }, ... }
-function M.TranslateUniqueBatch(uniqueSources, sourceLangMeta, targetLangMeta, modTitle, settings, onWaitStatus, splitDepth)
+function M.TranslateUniqueBatch(uniqueSources, sourceLangMeta, targetLangMeta, modTitle, settings, onWaitStatus, splitDepth, glossaryTerms)
 	splitDepth = splitDepth or 0
 	local s = settings or M.LoadSettings()
 	local count = #uniqueSources
@@ -629,7 +644,7 @@ function M.TranslateUniqueBatch(uniqueSources, sourceLangMeta, targetLangMeta, m
 		payload[i] = { i = i, s = masked }
 	end
 
-	local sysPrompt = build_system_prompt(sourceLangMeta, targetLangMeta, modTitle)
+	local sysPrompt = build_system_prompt(sourceLangMeta, targetLangMeta, modTitle, glossaryTerms)
 	local sleepFn = rawget(_ENV, "Sleep")
 	local lastErr = "Falha desconhecida"
 
@@ -655,7 +670,7 @@ function M.TranslateUniqueBatch(uniqueSources, sourceLangMeta, targetLangMeta, m
 
 				-- Se algum item isolado faltou no JSON e ainda podemos completar, faz sub-chamada apenas dos faltantes
 				if #missing > 0 and #missing < count and splitDepth < 2 then
-					local subRes = M.TranslateUniqueBatch(missing, sourceLangMeta, targetLangMeta, modTitle, s, onWaitStatus, splitDepth + 1)
+					local subRes = M.TranslateUniqueBatch(missing, sourceLangMeta, targetLangMeta, modTitle, s, onWaitStatus, splitDepth + 1, glossaryTerms)
 					if subRes.ok and type(subRes.translations) == "table" then
 						for k, v in pairs(subRes.translations) do
 							out[k] = v
@@ -674,9 +689,9 @@ function M.TranslateUniqueBatch(uniqueSources, sourceLangMeta, targetLangMeta, m
 					for i = mid + 1, count do right[#right + 1] = uniqueSources[i] end
 
 					M.Log("Dividindo lote de %d -> %d + %d para evitar truncamento JSON.", count, #left, #right)
-					local r1 = M.TranslateUniqueBatch(left, sourceLangMeta, targetLangMeta, modTitle, s, onWaitStatus, splitDepth + 1)
+					local r1 = M.TranslateUniqueBatch(left, sourceLangMeta, targetLangMeta, modTitle, s, onWaitStatus, splitDepth + 1, glossaryTerms)
 					if not r1.ok then return r1 end
-					local r2 = M.TranslateUniqueBatch(right, sourceLangMeta, targetLangMeta, modTitle, s, onWaitStatus, splitDepth + 1)
+					local r2 = M.TranslateUniqueBatch(right, sourceLangMeta, targetLangMeta, modTitle, s, onWaitStatus, splitDepth + 1, glossaryTerms)
 					if not r2.ok then return r2 end
 
 					local merged = {}
